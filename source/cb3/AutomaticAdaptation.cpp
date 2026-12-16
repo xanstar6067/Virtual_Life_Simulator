@@ -368,7 +368,7 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 	vlsui::PrepareToolWindow(ImVec2(780.0f, 820.0f), ImVec2(560.0f, 600.0f));
 
 
-	Begin("Автоадаптация", open, ImGuiWindowFlags_NoCollapse);
+	vlsui::BeginToolWindow("Автоадаптация", open);
 	{
 		PushStyleColor(ImGuiCol_ChildBg, vlsui::Palette().logBackground);
 

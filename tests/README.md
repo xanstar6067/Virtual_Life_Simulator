@@ -100,6 +100,11 @@ node selection and its context menu. `populated-retro-brain.png` and
 workspace. Test frames apply the queued theme before ImGui NewFrame, matching
 the application's SDLBeginScene order.
 
+Terminal 1984 checks select the theme through the same dropdown, verify the raster
+Cyrillic font, angular controls, plot colors and node selection, and right-click
+the bend of a negative connection. Both engines capture `*-terminal-menu.png`,
+`*-terminal-brain.png` and `*-terminal-chart.png` for visual inspection.
+
 Theme persistence checks use an explicit absolute path under each isolated test
 artifact directory (`theme-preferences/Настройки/ui.ini`), never the real SDL user
 preferences directory. All built-in themes are saved/reloaded; missing, invalid

@@ -398,7 +398,7 @@ void Main::DrawSidePanelWindow()
 				ImGui::Text("Бот  •  X %i  •  Y %i", selectedObject->x, selectedObject->y);
 				ImGui::Text("Возраст: %i / %i", selectedObject->GetLifetime(), field->params.botMaxLifetime);
 				ImGui::Text("Энергия: %i / %i", selectedObject->energy, field->params.botMaxEnergy);
-				ImGui::ProgressBar((float)selectedObject->energy / field->params.botMaxEnergy, ImVec2(-1.0f, 6.0f), "");
+				vlsui::DrawLevel((float)selectedObject->energy / field->params.botMaxEnergy);
 				vlsui::DrawFeedingSources(selectedBot->GetEnergyFromPS(), selectedBot->GetEnergyFromKills(),
 					selectedBot->GetEnergyFromOrganics());
 
@@ -640,7 +640,7 @@ void Main::DrawSaveLoadWindow()
 	SetNextWindowBgAlpha(1.0f);
 	vlsui::PrepareToolWindow(ImVec2(900.0f, 640.0f), ImVec2(700.0f, 520.0f));
 
-	Begin("Сохранения и загрузка", &showSaveLoad, ImGuiWindowFlags_NoCollapse);
+	vlsui::BeginToolWindow("Сохранения и загрузка", &showSaveLoad);
 	{
 		TextColored(vlsui::Accent(), "CYBERBIOLOGY3");
 		SameLine();
@@ -897,7 +897,7 @@ void Main::DrawDangerousWindow()
 {
     if (!showDangerous) return;
     vlsui::PrepareToolWindow(ImVec2(460, 240), ImVec2(340, 200));
-    ImGui::Begin("Инструменты", &showDangerous, ImGuiWindowFlags_NoCollapse);
+    vlsui::BeginToolWindow("Инструменты", &showDangerous);
     ImGui::TextWrapped("Эти действия меняют весь мир. Перед выполнением появится подтверждение.");
     if (vlsui::ColoredButton("Очистить мир…", ImVec2(-1, 36), vlsui::Palette().danger))
         feedback.Confirm("Очистить мир?", "Будут удалены все объекты, обнулено время и очищена история графиков. Параметры среды также вернутся к начальным значениям.", [this] {
@@ -928,7 +928,7 @@ void Main::DrawAdaptationWindow()
 {
     if (!showAdaptation) return;
     vlsui::PrepareToolWindow(ImVec2(620, 720), ImVec2(460, 460));
-    ImGui::Begin("Условия среды", &showAdaptation, ImGuiWindowFlags_NoCollapse);
+    vlsui::BeginToolWindow("Условия среды", &showAdaptation);
     ImGui::TextWrapped("Изменения действуют сразу. Вероятности: 0 %% — правило отключено, 100 %% — срабатывает при каждой проверке.");
     ImGui::TextWrapped("Наведите на настройку для пояснения. Ctrl + щелчок по шкале — точный ввод.");
     auto& p = field->params;

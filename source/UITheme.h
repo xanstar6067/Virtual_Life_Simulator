@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ThemePreferences.h"
+#include "TerminalFont.h"
 #include "UILayout.h"
 #include "BotDiet.h"
 #include <cfloat>
@@ -29,11 +30,13 @@ inline void AddInterfaceFont(ImGuiIO& io)
     io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 16.0f, &config, ranges.Data);
     const char* technicalPath = "C:\\Windows\\Fonts\\consola.ttf";
     std::error_code fontError;
-    if (std::filesystem::is_regular_file(technicalPath, fontError))
+    const bool technicalAvailable = std::filesystem::is_regular_file(technicalPath, fontError);
+    if (technicalAvailable)
     {
         std::snprintf(config.Name, sizeof(config.Name), "Technical");
         io.Fonts->AddFontFromFileTTF(technicalPath, 14.0f, &config, ranges.Data);
     }
+    AddTerminalFont(*io.Fonts, technicalAvailable ? technicalPath : "C:\\Windows\\Fonts\\segoeui.ttf", ranges.Data);
 }
 
 inline ImVec4 Accent() { return Palette().accent; }
@@ -97,10 +100,47 @@ inline void PrepareToolWindow(const ImVec2& preferredSize, const ImVec2& minimum
 	}
 }
 
+inline void DrawPanelFrame()
+{
+    const auto origin = ImGui::GetWindowPos();
+    const auto size = ImGui::GetWindowSize();
+    const ImVec2 end(origin.x + size.x, origin.y + size.y);
+    auto* draw = ImGui::GetWindowDrawList();
+    draw->PushClipRectFullScreen();
+    draw->AddRect(ImVec2(origin.x + 3, origin.y + 3), ImVec2(end.x - 3, end.y - 3),
+        ImGui::GetColorU32(ImGuiCol_Border));
+    const auto scanline = ImGui::GetColorU32(Palette().scanline);
+    for (float y = origin.y + 6; y < end.y - 3; y += 3)
+        draw->AddRectFilled(ImVec2(origin.x + 4, y), ImVec2(end.x - 4, y + 1), scanline);
+    draw->PopClipRect();
+}
+
+inline bool BeginToolWindow(const char* title, bool* open)
+{
+    if (!GetTheme().style.terminalPanels)
+        return ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
+
+    ImGui::PushStyleColor(ImGuiCol_TitleBg, Palette().muted);
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, Accent());
+    ImGui::PushStyleColor(ImGuiCol_Text, Panel());
+    const bool visible = ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
+    ImGui::PopStyleColor(3);
+    if (visible) DrawPanelFrame();
+    return visible;
+}
+
 inline void SectionTitle(const char* title, const char* hint = nullptr)
 {
 	ImGui::Spacing();
-	ImGui::TextColored(Palette().sectionTitle, "%s", title);
+	if (GetTheme().style.terminalPanels)
+	{
+		const auto start = ImGui::GetCursorScreenPos();
+		ImGui::GetWindowDrawList()->AddRectFilled(start,
+			ImVec2(start.x + ImGui::GetContentRegionAvail().x, start.y + ImGui::GetTextLineHeight()),
+			ImGui::GetColorU32(Accent()));
+		ImGui::TextColored(Panel(), " %s", title);
+	}
+	else ImGui::TextColored(Palette().sectionTitle, "%s", title);
 	if (hint)
 	{
 		ImGui::PushStyleColor(ImGuiCol_Text, Muted());
@@ -120,7 +160,16 @@ inline void DrawThemeMenu()
         for (auto id : BuiltinThemes)
         {
             const bool selected = GetTheme().id == id;
+            const bool inverted = selected && GetTheme().style.terminalPanels;
+            if (inverted)
+            {
+                ImGui::PushStyleColor(ImGuiCol_Header, Accent());
+                ImGui::PushStyleColor(ImGuiCol_HeaderHovered, AccentHovered());
+                ImGui::PushStyleColor(ImGuiCol_HeaderActive, Palette().accentActive);
+                ImGui::PushStyleColor(ImGuiCol_Text, Panel());
+            }
             if (ImGui::Selectable(ThemeName(id), selected)) RequestTheme(id);
+            if (inverted) ImGui::PopStyleColor(4);
             if (selected) ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
@@ -138,11 +187,13 @@ inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& c
 		color.w);
 	ImVec4 active(color.x * 0.82f, color.y * 0.82f, color.z * 0.82f, color.w);
 
+	if (GetTheme().style.terminalPanels) ImGui::PushStyleColor(ImGuiCol_Text, Panel());
 	ImGui::PushStyleColor(ImGuiCol_Button, color);
 	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered);
 	ImGui::PushStyleColor(ImGuiCol_ButtonActive, active);
 	bool pressed = ImGui::Button(label, size);
 	ImGui::PopStyleColor(3);
+	if (GetTheme().style.terminalPanels) ImGui::PopStyleColor();
 	return pressed;
 }
 
@@ -150,6 +201,7 @@ inline bool ModeButton(const char* label, bool selected, const ImVec2& size)
 {
 	if (selected)
 	{
+		if (GetTheme().style.terminalPanels) ImGui::PushStyleColor(ImGuiCol_Text, Panel());
 		ImGui::PushStyleColor(ImGuiCol_Button, Accent());
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, AccentHovered());
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, Palette().accentActive);
@@ -160,6 +212,7 @@ inline bool ModeButton(const char* label, bool selected, const ImVec2& size)
 	if (selected)
 	{
 		ImGui::PopStyleColor(3);
+		if (GetTheme().style.terminalPanels) ImGui::PopStyleColor();
 	}
 
 	return pressed;
@@ -211,13 +264,37 @@ inline void IntegerSetting(const char* label, int* value, int minimum, int maxim
 	ImGui::PopID();
 }
 
+inline void DrawLevel(float fraction)
+{
+	if (!GetTheme().style.terminalPanels)
+	{
+		ImGui::ProgressBar(fraction, ImVec2(-1, 6), "");
+		return;
+	}
+	const ImVec2 start = ImGui::GetCursorScreenPos();
+	const float width = (std::max)(1.0f, ImGui::GetContentRegionAvail().x);
+	const int segments = (std::max)(1, (int)(width / 7));
+	const float pitch = width / segments;
+	const int filled = (int)std::round(std::clamp(fraction, 0.0f, 1.0f) * segments);
+	auto* draw = ImGui::GetWindowDrawList();
+	for (int i = 0; i < segments; ++i)
+	{
+		const auto color = ImGui::GetColorU32(i < filled ? ImGuiCol_PlotHistogram : ImGuiCol_TableBorderLight);
+		draw->AddRectFilled(ImVec2(start.x + i*pitch, start.y), ImVec2(start.x + (i+1)*pitch - 1, start.y + 6), color);
+	}
+	ImGui::Dummy(ImVec2(width, 6));
+}
+
 inline void DrawStatus(bool running)
 {
 	const ImVec4 color = running ? Success() : Warning();
 	ImDrawList* drawList = ImGui::GetWindowDrawList();
 	ImVec2 cursor = ImGui::GetCursorScreenPos();
 	float radius = 4.5f;
-	drawList->AddCircleFilled(ImVec2(cursor.x + radius, cursor.y + ImGui::GetTextLineHeight() * 0.5f), radius, ImGui::ColorConvertFloat4ToU32(color));
+	const float middle = cursor.y + ImGui::GetTextLineHeight() * .5f;
+	if (GetTheme().style.terminalPanels)
+		drawList->AddRectFilled(ImVec2(cursor.x, middle-radius), ImVec2(cursor.x+2*radius, middle+radius), ImGui::GetColorU32(color));
+	else drawList->AddCircleFilled(ImVec2(cursor.x + radius, middle), radius, ImGui::ColorConvertFloat4ToU32(color));
 	ImGui::Dummy(ImVec2(radius * 2.0f + 7.0f, 1.0f));
 	ImGui::SameLine(0.0f, 0.0f);
 	ImGui::TextColored(color, "%s", running ? "Симуляция идет" : "Пауза");
@@ -229,6 +306,7 @@ inline void BeginWorkspaceWindow(const char* name, const Rect& rect)
 	ImGui::SetNextWindowSize(ImVec2((float)rect.w, (float)rect.h));
 	ImGui::Begin(name, nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
+	if (GetTheme().style.terminalPanels) DrawPanelFrame();
 }
 
 struct HeaderActions

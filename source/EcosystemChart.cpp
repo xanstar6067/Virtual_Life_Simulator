@@ -261,7 +261,8 @@ void EcosystemChart::PlotPanel(const char* id, const char* yLabel, const std::ve
                 }
                 finiteRuns(values[m], [&](int begin, int count) {
                     SetNextLineStyle(SeriesColor(m), 2.0f);
-                    SetNextMarkerStyle(count == 1 ? ImPlotMarker_Circle : ImPlotMarker_None, 3.0f);
+                    const auto marker = GetTheme().style.terminalPanels ? ImPlotMarker_Square : ImPlotMarker_Circle;
+                    SetNextMarkerStyle(count == 1 ? marker : ImPlotMarker_None, 3.0f);
                     PlotLine(Names[m], ticks.data() + begin, values[m].data() + begin, count);
                 });
             }
@@ -414,7 +415,7 @@ void EcosystemChart::DrawWindow(bool& open)
         ImGui::SetNextWindowSize(size);
         ImGui::SetNextWindowPos(ImVec2(std::clamp(windowPosition.x, 0.0f, display.x - size.x), std::clamp(windowPosition.y, 0.0f, display.y - size.y)));
     }
-    const bool expanded = ImGui::Begin(ChartWindowTitle, &open, ImGuiWindowFlags_NoCollapse);
+    const bool expanded = BeginToolWindow(ChartWindowTitle, &open);
     windowPosition = ImGui::GetWindowPos(); windowSize = ImGui::GetWindowSize(); lastDisplay = display;
     if (expanded) Plot();
     ImGui::End();

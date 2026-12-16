@@ -1490,11 +1490,12 @@ struct InterfaceSmokeTest
         const std::vector<vlsui::GraphNeuron> nodes{{0, 0, 1, "", "", 1}, {1, 0, 0, "", "", .5f}, {1, 1, 2, "", "", 1}};
         const std::vector<vlsui::GraphConnection> edges{{0, 0, 1, 0, 1}, {0, 0, 1, 1, -1}};
         const std::vector<int> counts{1, 2};
-        auto render = [&](unsigned tick, bool running, bool live) {
+        auto render = [&](unsigned tick, bool running, bool live, ImVec2 mouse = ImVec2(-100, -100), bool right = false) {
             SDLBeginScene();
             io->DisplaySize = ImVec2((float)surface->w, (float)surface->h);
             io->DeltaTime = .1f;
-            io->MousePos = ImVec2(-100, -100);
+            io->MousePos = mouse;
+            io->MouseDown[1] = right;
             ImGui_ImplSDLRenderer_NewFrame();
             ImGui::NewFrame();
             ImGui::SetNextWindowPos(ImVec2(20, 20));
@@ -1530,6 +1531,17 @@ struct InterfaceSmokeTest
         vlsui::ApplyTheme(vlsui::MakeDefaultTheme());
         render(111, true, true);
         assert(!view.activity.initialized);
+        vlsui::ApplyTheme(vlsui::MakeTerminalTheme());
+        render(112, true, true);
+        const auto start = view.NeuronPosition(0, 0), end = view.NeuronPosition(1, 1);
+        const auto trace = view.Trace(start, end);
+        assert(trace.count == 4 && trace.points[1].y == start.y && trace.points[2].y == end.y);
+        assert(trace.At(.5f).x == trace.points[1].x);
+        render(113, true, true, trace.points[2]);
+        render(114, true, true, trace.points[2], true);
+        assert(view.contextRequested && view.contextLayer == 0 && view.contextIndex == 0);
+        assert(view.contextTargetLayer == 1 && view.contextTargetIndex == 1);
+        render(115, true, true);
         vlsui::ApplyTheme(original);
         Frame(app, surface);
     }
@@ -1563,7 +1575,9 @@ struct InterfaceSmokeTest
         Frame(app, surface); Frame(app, surface);
         const auto popup = ImGui::FindWindowByName("##Combo_00");
         assert(popup && popup->Active);
-        const int row = id == vlsui::ThemeId::Retro ? 2 : id == vlsui::ThemeId::Light ? 1 : 0;
+        const auto& themes = vlsui::BuiltinThemes;
+        const auto row = std::find(std::begin(themes), std::end(themes), id) - std::begin(themes);
+        assert(row < std::size(themes));
         Click(app, surface, popup->WorkRect.GetCenter().x,
             popup->WorkRect.Min.y + row * ImGui::GetTextLineHeightWithSpacing() + ImGui::GetTextLineHeight() * .5f);
         Frame(app, surface);
@@ -1600,7 +1614,7 @@ struct InterfaceSmokeTest
         ChooseTheme(app, surface, vlsui::ThemeId::Retro);
         assert(ImGui::GetStyle().WindowRounding == 0 && ImGui::GetStyle().FrameBorderSize == 1);
         assert(vlsui::GetTheme().style.squareNeurons && vlsui::GetTheme().style.straightConnections);
-        if (io->Fonts->Fonts.Size > 1) assert(io->FontDefault && io->FontDefault != interfaceFont);
+        if (io->Fonts->Fonts.Size > 2) assert(io->FontDefault && io->FontDefault != interfaceFont);
         const auto midpoint = vlsui::NeuralGraphView::CurvePoint(ImVec2(0, 0), ImVec2(100, 100), .25f);
         assert(midpoint.x == 25 && midpoint.y == 25); // hit testing follows the straight line
         snprintf(path, sizeof(path), "%s-retro-menu.png", prefix);
@@ -1618,6 +1632,34 @@ struct InterfaceSmokeTest
             snprintf(path, sizeof(path), "%s-retro-brain.png", prefix);
             assert(IMG_SavePNG(surface, path) == 0);
             app.showBrain = false;
+            Frame(app, surface);
+        }
+        ChooseTheme(app, surface, vlsui::ThemeId::Terminal);
+        assert(vlsui::GetTheme().style.circuitGraph && vlsui::GetTheme().style.terminalPanels);
+        assert(style.WindowRounding == 0 && style.TabRounding == 0 && style.FrameRounding == 0);
+        assert(io->FontDefault && io->FontDefault->FindGlyphNoFallback(L'Я'));
+        assert(io->FontDefault->FindGlyphNoFallback(L'Я')->AdvanceX == 7);
+        assert(ImPlot::GetStyle().Colors[ImPlotCol_PlotBg].x == vlsui::Panel().x);
+        assert(app.field == field && app.selectedObject == selected && app.ticknum == tick && CountBots(app) == count);
+        snprintf(path, sizeof(path), "%s-terminal-menu.png", prefix);
+        assert(IMG_SavePNG(surface, path) == 0);
+        if (selected)
+        {
+            SelectInspectorTab(app, surface, "Организм");
+            app.showBrain = true;
+            Frame(app, surface); Frame(app, surface);
+            const auto node = app.nn_renderer.view.NeuronPosition(0, 0);
+            Click(app, surface, node.x, node.y);
+            assert(app.nn_renderer.view.selectedLayer == 0 && app.nn_renderer.view.selectedIndex == 0);
+            Frame(app, surface);
+            snprintf(path, sizeof(path), "%s-terminal-brain.png", prefix);
+            assert(IMG_SavePNG(surface, path) == 0);
+            app.showBrain = false;
+            app.showChart = true;
+            Frame(app, surface); Frame(app, surface);
+            snprintf(path, sizeof(path), "%s-terminal-chart.png", prefix);
+            assert(IMG_SavePNG(surface, path) == 0);
+            app.showChart = false;
             Frame(app, surface);
         }
         ChooseTheme(app, surface, vlsui::ThemeId::Dark);
@@ -1906,7 +1948,7 @@ int main(int argc, char** argv)
         assert(vlsui::GetTheme().id == vlsui::ThemeId::Retro);
         assert(ImGui::GetStyle().WindowRounding == 0);
         assert(vlsui::GetTheme().style.font == vlsui::ThemeFont::Technical);
-        if (io->Fonts->Fonts.Size > 1)
+        if (io->Fonts->Fonts.Size > 2)
             assert(io->FontDefault == io->Fonts->Fonts[1]);
         std::puts("PASS: selected theme restored in a fresh process");
     }

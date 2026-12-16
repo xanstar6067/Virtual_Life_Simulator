@@ -25,7 +25,8 @@ void DrawBrainWindow(bool& open, int& version, Brain* current, Brain* initial, R
 			ImVec2(std::clamp(renderer.windowPosition.x, 12.0f, (std::max)(12.0f, display.x - size.x - 12.0f)),
 				   std::clamp(renderer.windowPosition.y, 12.0f, (std::max)(12.0f, display.y - size.y - 12.0f))));
 	}
-	if (!ImGui::Begin(BrainWindowTitle, &open, ImGuiWindowFlags_NoCollapse))
+	const bool circuit = GetTheme().style.circuitGraph;
+	if (!BeginToolWindow(circuit ? "МОЗГ БОТА###BotBrainWindow" : BrainWindowTitle, &open))
 	{
 		ImGui::End();
 		return;
@@ -98,6 +99,8 @@ void DrawBrainWindow(bool& open, int& version, Brain* current, Brain* initial, R
 			if (*renderer.selectedNeuronCaption)
 				ImGui::TextWrapped("%s", renderer.selectedNeuronCaption);
 			ImGui::Text("Значение: %.3f", renderer.selectedNeuronValue);
+			if (circuit && version == 0)
+				DrawLevel(std::abs(renderer.selectedNeuronValue));
 			if ((int)neuron->type == 5)
 				ImGui::Text("Память: %.3f", renderer.selectedNeuronMemory);
 			ImGui::Text("Смещение: %.3f", neuron->bias * biasScale);
@@ -161,9 +164,9 @@ void DrawBrainWindow(bool& open, int& version, Brain* current, Brain* initial, R
 		ImGui::TableNextRow();
 		ImGui::TableSetColumnIndex(0);
 		renderer.Render(version == 0 ? current : initial, ImVec2(0, (std::max)(100.0f, bodyHeight - 28.0f)));
-		ImGui::TextColored(NeuralGraphView::Positive(), "+ Связи");
+		ImGui::TextColored(NeuralGraphView::Positive(), circuit ? "+ Сплошная" : "+ Связи");
 		ImGui::SameLine();
-		ImGui::TextColored(NeuralGraphView::Negative(), "- Связи");
+		ImGui::TextColored(NeuralGraphView::Negative(), circuit ? "- Пунктир" : "- Связи");
 		ImGui::TableSetColumnIndex(1);
 		ImGui::BeginChild("##NeuronDetails", ImVec2(0, bodyHeight), false);
 		details();
@@ -173,7 +176,7 @@ void DrawBrainWindow(bool& open, int& version, Brain* current, Brain* initial, R
 	else if (!wide)
 	{
 		renderer.Render(version == 0 ? current : initial,
-						ImVec2(0, (std::max)(120.0f, ImGui::GetContentRegionAvail().y * .58f)));
+						ImVec2(0, (std::max)(120.0f, ImGui::GetContentRegionAvail().y * (circuit ? .67f : .58f))));
 		ImGui::BeginChild("##NeuronDetails", ImVec2(0, 0), false);
 		details();
 		ImGui::EndChild();

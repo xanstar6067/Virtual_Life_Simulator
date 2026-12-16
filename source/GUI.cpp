@@ -428,7 +428,7 @@ void Main::DrawSidePanelWindow()
 				ImGui::Text("Бот  •  X %i  •  Y %i", selectedObject->x, selectedObject->y);
 				ImGui::Text("Возраст: %i / %i", selectedObject->GetLifetime(), MaxBotLifetime);
 				ImGui::Text("Энергия: %i / %i", selectedObject->energy, MaxPossibleEnergyForABot);
-				ImGui::ProgressBar((float)selectedObject->energy / MaxPossibleEnergyForABot, ImVec2(-1.0f, 6.0f), "");
+				vlsui::DrawLevel((float)selectedObject->energy / MaxPossibleEnergyForABot);
 				vlsui::DrawFeedingSources(selectedBot->GetEnergyFromPS(), selectedBot->GetEnergyFromKills(),
 					selectedBot->GetEnergyFromOrganics());
 
@@ -715,7 +715,7 @@ void Main::DrawSaveLoadWindow()
 	ImGui::SetNextWindowBgAlpha(1.0f);
 	vlsui::PrepareToolWindow(ImVec2(860.0f, 600.0f), ImVec2(680.0f, 480.0f));
 
-	ImGui::Begin("Сохранения и загрузка", &showSaveLoad, ImGuiWindowFlags_NoCollapse);
+	vlsui::BeginToolWindow("Сохранения и загрузка", &showSaveLoad);
 	{
 		ImGui::TextColored(vlsui::Accent(), "CLASSIC");
 		ImGui::SameLine();
@@ -939,7 +939,7 @@ void Main::DrawDangerousWindow()
 {
     if (!showDangerous) return;
     vlsui::PrepareToolWindow(ImVec2(460, 240), ImVec2(340, 200));
-    ImGui::Begin("Инструменты", &showDangerous, ImGuiWindowFlags_NoCollapse);
+    vlsui::BeginToolWindow("Инструменты", &showDangerous);
     ImGui::TextWrapped("Эти действия меняют весь мир. Перед выполнением появится подтверждение.");
     if (vlsui::ColoredButton("Очистить мир…", ImVec2(-1, 36), vlsui::Palette().danger))
         feedback.Confirm("Очистить мир?", "Будут удалены все объекты, обнулено время и очищена история графиков. Условия среды сохранятся.", [this] {
@@ -970,7 +970,7 @@ void Main::DrawAdaptationWindow()
 {
     if (!showAdaptation) return;
     vlsui::PrepareToolWindow(ImVec2(620, 720), ImVec2(460, 460));
-    ImGui::Begin("Условия среды", &showAdaptation, ImGuiWindowFlags_NoCollapse);
+    vlsui::BeginToolWindow("Условия среды", &showAdaptation);
     ImGui::TextWrapped("Изменения действуют сразу. Вероятности: 0 %% — правило отключено, 100 %% — срабатывает при каждой проверке.");
     ImGui::TextWrapped("Наведите на настройку для пояснения. Ctrl + щелчок по шкале — точный ввод.");
     auto& p = field->params;
@@ -1035,7 +1035,7 @@ void Main::DrawInfoWindow()
 		ImGui::SetNextWindowBgAlpha(1.0f);
 		vlsui::PrepareToolWindow(ImVec2(720.0f, 700.0f), ImVec2(560.0f, 500.0f));
 
-		ImGui::Begin("Инфо", &showInfo, ImGuiWindowFlags_NoCollapse);
+		vlsui::BeginToolWindow("Инфо", &showInfo);
 		{
 			ImGui::Text("Горячие клавиши");
 

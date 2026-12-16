@@ -23,6 +23,79 @@ struct GraphConnection
 	float weight;
 };
 
+// Route long connections in the gap between rows so they bypass intervening
+// neurons. Picking, dashes and moving packets use these same line segments.
+struct CircuitTrace
+{
+    ImVec2 points[6];
+    int count = 0;
+
+    CircuitTrace(ImVec2 a, ImVec2 b, float columnStep, float rowStep)
+    {
+        points[count++] = a;
+        const float dx = b.x - a.x;
+        const float lane = std::clamp((b.y - a.y) * .10f, -columnStep * .18f, columnStep * .18f);
+        if (dx > 1.5f * columnStep)
+        {
+            const float entry = a.x + columnStep * .5f + lane;
+            const float exit = b.x - columnStep * .5f + lane;
+            const float row = a.y + (b.y < a.y ? -.5f : .5f) * rowStep;
+            points[count++] = ImVec2(entry, a.y);
+            points[count++] = ImVec2(entry, row);
+            points[count++] = ImVec2(exit, row);
+            points[count++] = ImVec2(exit, b.y);
+        }
+        else if (a.y != b.y)
+        {
+            const float turn = a.x + dx * .5f + lane;
+            points[count++] = ImVec2(turn, a.y);
+            points[count++] = ImVec2(turn, b.y);
+        }
+        points[count++] = b;
+    }
+
+    float Length(int i) const
+    {
+        return std::abs(points[i].x - points[i-1].x) + std::abs(points[i].y - points[i-1].y);
+    }
+
+    ImVec2 At(float progress) const
+    {
+        float distance = 0;
+        for (int i = 1; i < count; ++i) distance += Length(i);
+        distance *= progress;
+        for (int i = 1; i < count; ++i)
+        {
+            const float length = Length(i);
+            if (length > 0 && distance <= length)
+                return ImVec2(std::lerp(points[i-1].x, points[i].x, distance / length),
+                              std::lerp(points[i-1].y, points[i].y, distance / length));
+            distance -= length;
+        }
+        return points[count-1];
+    }
+
+    void Draw(ImDrawList* draw, ImU32 color, float thickness, bool dashed) const
+    {
+        for (int i = 1; i < count; ++i)
+        {
+            const auto a = points[i-1], b = points[i];
+            const float length = Length(i);
+            if (!dashed || length < 7)
+            {
+                draw->AddLine(a, b, color, thickness);
+                continue;
+            }
+            const float dx = (b.x-a.x)/length, dy = (b.y-a.y)/length;
+            for (float start = 0; start < length; start += 9)
+            {
+                const float end = (std::min)(start + 5, length);
+                draw->AddLine(ImVec2(a.x+dx*start, a.y+dy*start), ImVec2(a.x+dx*end, a.y+dy*end), color, thickness);
+            }
+        }
+    }
+};
+
 // UI-only activity clock. Never reads or advances the simulation RNG.
 // Motion is quantized to 10 positions/second, independent of simulation TPS.
 struct BrainActivity
@@ -113,8 +186,13 @@ struct NeuralGraphView
 
 	ImVec2 NeuronPosition(int layer, int index) const
 	{
-		return ImVec2(center.x + pan.x + (layer * 90.0f - (counts.size() - 1) * 45.0f) * scale,
+		return ImVec2(center.x + pan.x + (layer - (counts.size() - 1) * .5f) * columnStep,
 					  center.y + pan.y + (index - (counts[layer] - 1) * 0.5f) * 44.0f * scale);
+	}
+
+	CircuitTrace Trace(ImVec2 a, ImVec2 b) const
+	{
+		return CircuitTrace(a, b, columnStep, 44 * scale);
 	}
 
 	static ImVec2 CurvePoint(const ImVec2& a, const ImVec2& b, float t)
@@ -126,9 +204,14 @@ struct NeuralGraphView
 		return ImVec2(u*u*u*a.x + 3*u*u*t*(a.x+bend) + 3*u*t*t*(b.x-bend) + t*t*t*b.x,
 			u*u*u*a.y + 3*u*u*t*a.y + 3*u*t*t*b.y + t*t*t*b.y);
 	}
-	static void DrawConnection(ImDrawList* draw, const ImVec2& a, const ImVec2& b, ImU32 color, float thickness,
-		bool arrow)
+	void DrawConnection(ImDrawList* draw, const ImVec2& a, const ImVec2& b, ImU32 color, float thickness,
+		bool arrow, bool negative = false) const
 	{
+		if (GetTheme().style.circuitGraph)
+		{
+			Trace(a, b).Draw(draw, color, thickness, negative);
+			return;
+		}
 		const float bend = (b.x - a.x) * .40f;
 		if (GetTheme().style.straightConnections)
 			draw->AddLine(a, b, color, thickness);
@@ -193,8 +276,11 @@ struct NeuralGraphView
 		for (int count : counts)
 			maxRows = (std::max)(maxRows, count);
 		const float fitX = (available.x - 24.0f) / ((counts.size() - 1) * 90.0f + 64.0f);
-		const float fitY = (available.y - 48.0f) / ((maxRows - 1) * 44.0f + 80.0f);
+		const bool circuit = GetTheme().style.circuitGraph;
+		const float fitY = (available.y - 48.0f) / ((maxRows - 1) * 44.0f + (circuit ? 40.0f : 80.0f));
 		scale = (std::max)(0.10f, (std::min)(1.0f, (std::min)(fitX, fitY))) * zoomPercent / 100.0f;
+		// In short windows keep the routing space between columns even when rows are tight.
+		columnStep = 90 * (circuit ? std::clamp(fitX, .1f, 1.0f) * zoomPercent / 100 : scale);
 		const float radius = GetTheme().style.neuronRadius * scale;
 		const GraphNeuron* hoveredNeuron = nullptr;
 		float nearest = (std::max)(11.0f, radius + 4.0f);
@@ -222,9 +308,11 @@ struct NeuralGraphView
 				if (!Visible(edge)) continue;
 				const ImVec2 a = NeuronPosition(edge.layer, edge.index), b = NeuronPosition(edge.destinationLayer, edge.destinationIndex);
 				ImVec2 previous = a;
-				for (int segment = 1; segment <= 32; ++segment)
+				const auto trace = Trace(a, b);
+				const int segments = circuit ? trace.count - 1 : 32;
+				for (int segment = 1; segment <= segments; ++segment)
 				{
-					const ImVec2 point = CurvePoint(a, b, segment / 32.0f);
+					const ImVec2 point = circuit ? trace.points[segment] : CurvePoint(a, b, segment / 32.0f);
 					const float dx = point.x - previous.x, dy = point.y - previous.y;
 					const float t = std::clamp(((mouse.x-previous.x)*dx + (mouse.y-previous.y)*dy) /
 						(std::max)(.01f, dx*dx+dy*dy), 0.0f, 1.0f);
@@ -273,21 +361,35 @@ struct NeuralGraphView
 		}
 		ImDrawList* draw = ImGui::GetWindowDrawList();
 		draw->PushClipRect(ImVec2(canvasMin.x, canvasMin.y+24.0f), canvasMax, true);
+		if (circuit)
+		{
+			const auto grid = ImGui::GetColorU32(Palette().brainGrid);
+			for (float x = canvasMin.x + 4; x < canvasMax.x; x += 16)
+				for (float y = canvasMin.y + 28; y < canvasMax.y; y += 16)
+					draw->AddRectFilled(ImVec2(x,y), ImVec2(x+2,y+2), grid);
+		}
 		for (const auto& edge : connections)
 		{
 			if (!Visible(edge)) continue;
 			const bool attached = (edge.layer == selectedLayer && edge.index == selectedIndex) ||
 				(edge.destinationLayer == selectedLayer && edge.destinationIndex == selectedIndex);
 			ImVec4 color = edge.weight > 0 ? Positive() : edge.weight < 0 ? Negative() : Muted();
-			color.w = &edge == hoveredConnection ? 1.0f : selectedLayer >= 0 ? (attached ? .95f : .14f) : GetTheme().style.connectionOpacity;
+			const float dimmed = circuit ? .36f : .14f;
+			color.w = &edge == hoveredConnection ? 1.0f : selectedLayer >= 0 ? (attached ? .95f : dimmed) : GetTheme().style.connectionOpacity;
 			DrawConnection(draw, NeuronPosition(edge.layer, edge.index), NeuronPosition(edge.destinationLayer, edge.destinationIndex),
-				ImGui::ColorConvertFloat4ToU32(color), &edge == hoveredConnection ? 3.0f : attached ? 1.8f : 1.0f, attached || &edge == hoveredConnection);
+				ImGui::ColorConvertFloat4ToU32(color), &edge == hoveredConnection ? 3.0f : attached ? 1.8f : 1.0f,
+				attached || &edge == hoveredConnection, edge.weight < 0);
             if (HasRetroEffects() && activity.observedStep && liveBrain && attached && edge.weight != 0)
             {
                 const ImVec2 a = NeuronPosition(edge.layer, edge.index), b = NeuronPosition(edge.destinationLayer, edge.destinationIndex);
                 const float progress = (activity.packetStep + 1) / 14.0f;
-                draw->AddLine(CurvePoint(a, b, progress), CurvePoint(a, b, progress + .065f),
-                    ImGui::ColorConvertFloat4ToU32(edge.weight > 0 ? Palette().brainPulsePositive : Palette().brainPulseNegative), 3.0f);
+                const auto pulse = ImGui::ColorConvertFloat4ToU32(edge.weight > 0 ? Palette().brainPulsePositive : Palette().brainPulseNegative);
+                if (circuit)
+                {
+                    const auto point = Trace(a, b).At(progress);
+                    draw->AddRectFilled(ImVec2(point.x-3,point.y-3), ImVec2(point.x+3,point.y+3), pulse);
+                }
+                else draw->AddLine(CurvePoint(a, b, progress), CurvePoint(a, b, progress + .065f), pulse, 3.0f);
             }
 		}
 		if (IsConnecting())
@@ -305,14 +407,14 @@ struct NeuralGraphView
 				snprintf(label, sizeof(label), "Входы");
 			else if (layer == (int)counts.size() - 1)
 				snprintf(label, sizeof(label), "Действия");
-			else if (scale < .35f)
+			else if (columnStep < 31.5f)
 				continue;
-			else if (scale < .65f)
+			else if (columnStep < 58.5f)
 				snprintf(label, sizeof(label), "%d", layer + 1);
 			else
 				snprintf(label, sizeof(label), "Слой %d", layer + 1);
 			const ImVec2 position = NeuronPosition(layer, 0);
-			const float top = center.y + pan.y - (maxRows - 1) * 22.0f * scale - 30.0f;
+			const float top = center.y + pan.y - (maxRows - 1) * 22.0f * scale - (circuit ? radius + 19 : 30);
 			draw->AddText(ImVec2(position.x - ImGui::CalcTextSize(label).x * 0.5f, top),
 						  ImGui::ColorConvertFloat4ToU32(Muted()), label);
 		}
@@ -321,17 +423,37 @@ struct NeuralGraphView
 			const auto& colors = Palette().neuronTypes;
 			const ImVec2 p = NeuronPosition(node.layer, node.index);
             const auto color = ImGui::ColorConvertFloat4ToU32(colors[std::clamp(node.type, 0, 5)]);
-            if (GetTheme().style.squareNeurons)
+            const bool selected = node.layer == selectedLayer && node.index == selectedIndex;
+            const bool target = IsConnecting() && CanLinkTo(node.layer, node.index);
+            if (circuit)
+            {
+                const ImVec2 start(p.x-radius, p.y-radius), end(p.x+radius, p.y+radius);
+                const auto ink = ImGui::GetColorU32(Palette().sectionTitle);
+                const auto paper = ImGui::GetColorU32(Palette().brainCanvas);
+                const bool inverted = selected || hoveredNeuron == &node;
+                draw->AddRectFilled(start, end, inverted ? ink : paper);
+                draw->AddRect(start, end, inverted ? ink : color, 0, 0, radius >= 10 ? 2.0f : 1.0f);
+                if (radius >= 8)
+                {
+                    static const char* symbols[] = {"+", "В", "Д", "?", "Р", "М"};
+                    const char* symbol = symbols[std::clamp(node.type, 0, 5)];
+                    const auto size = ImGui::CalcTextSize(symbol);
+                    draw->AddText(ImVec2(p.x-size.x*.5f, p.y-size.y*.5f), inverted ? paper : color, symbol);
+                }
+                if (target)
+                    draw->AddRect(ImVec2(start.x-4,start.y-4), ImVec2(end.x+4,end.y+4), ink, 0, 0, 2);
+            }
+            else if (GetTheme().style.squareNeurons)
                 draw->AddRectFilled(ImVec2(p.x-radius, p.y-radius), ImVec2(p.x+radius, p.y+radius), color);
             else
                 draw->AddCircleFilled(p, radius, color);
-			if (IsConnecting() && CanLinkTo(node.layer, node.index))
+			if (target && !circuit)
 				draw->AddCircle(p, radius + 6.0f, ImGui::ColorConvertFloat4ToU32(Accent()), 0, 2.0f);
-            if (node.layer == selectedLayer && node.index == selectedIndex)
+            if (selected)
             {
                 if (GetTheme().style.squareNeurons)
                     draw->AddRect(ImVec2(p.x-radius-3, p.y-radius-3), ImVec2(p.x+radius+3, p.y+radius+3),
-                        ImGui::ColorConvertFloat4ToU32(Palette().predator), 0, 0, 1.5f);
+                        ImGui::ColorConvertFloat4ToU32(circuit ? Palette().sectionTitle : Palette().predator), 0, 0, 1.5f);
                 else draw->AddCircle(p, radius + 4.0f, ImGui::GetColorU32(ImGuiCol_Text), 0, 1.5f);
                 if (HasRetroEffects())
                 {
@@ -350,7 +472,10 @@ struct NeuralGraphView
 		}
 		draw->PopClipRect();
         const bool indicator = HasRetroEffects() && liveBrain;
-        const float indicatorWidth = indicator ? 60.0f : 0.0f;
+        char tickLabel[32] = "ТАКТ";
+        if (indicator && circuit && available.x > 355)
+            snprintf(tickLabel, sizeof(tickLabel), "ТАКТ %06u", simulationTick);
+        const float indicatorWidth = indicator ? ImGui::CalcTextSize(tickLabel).x + 24 : 0.0f;
         draw->PushClipRect(canvasMin, ImVec2((std::max)(canvasMin.x, canvasMax.x-indicatorWidth), canvasMax.y), true);
         draw->AddText(ImVec2(canvasMin.x+2, canvasMin.y+2), ImGui::ColorConvertFloat4ToU32(Muted()),
             IsConnecting() ? "ЛКМ по подсвеченной цели · Esc / ПКМ — отмена" : "ПКМ — меню нейрона или связи");
@@ -358,10 +483,10 @@ struct NeuralGraphView
         if (indicator)
         {
             draw->PushClipRect(canvasMin, canvasMax, true);
-            const ImVec2 lamp(canvasMax.x - 54, canvasMin.y + 6);
+            const ImVec2 lamp(canvasMax.x - indicatorWidth + 6, canvasMin.y + 6);
             const ImVec4 color = activity.lampOn ? Palette().success : Muted();
             draw->AddRectFilled(lamp, ImVec2(lamp.x+5, lamp.y+5), ImGui::ColorConvertFloat4ToU32(color));
-            draw->AddText(ImVec2(lamp.x+11, canvasMin.y+2), ImGui::ColorConvertFloat4ToU32(Muted()), "ТАКТ");
+            draw->AddText(ImVec2(lamp.x+11, canvasMin.y+2), ImGui::ColorConvertFloat4ToU32(Muted()), tickLabel);
             draw->PopClipRect();
         }
 		if (hoveredNeuron)
@@ -400,6 +525,6 @@ struct NeuralGraphView
 	}
 	std::vector<int> counts;
 	ImVec2 center;
-	float scale = 1.0f;
+	float scale = 1.0f, columnStep = 90.0f;
 };
 } // namespace vlsui
