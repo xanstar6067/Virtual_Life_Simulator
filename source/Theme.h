@@ -24,12 +24,14 @@ struct ThemePalette
     ImVec4 brainCanvas{.065f, .095f, .105f, 1}, positiveConnection{.90f, .48f, .38f, 1}, negativeConnection{.40f, .65f, .94f, 1};
     ImVec4 brainPulsePositive{1, .45f, .35f, 1}, brainPulseNegative{.4f, .65f, 1, 1};
     ImVec4 scanline{}, brainGrid{};
+    ImVec4 faceplate{}, chassis{}, latchedKey{}, runKey{};
+    std::array<ImVec4, 3> stripes{};
     std::array<ImVec4, 6> neuronTypes{{{.58f, .67f, .68f, 1}, {.88f, .70f, .39f, 1},
         {.32f, .77f, .62f, 1}, {.43f, .65f, .93f, 1}, {.84f, .87f, .88f, 1}, {.70f, .51f, .83f, 1}}};
 };
 
-enum class ThemeId { Custom, Dark, Light, Retro, Terminal };
-inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal};
+enum class ThemeId { Custom, Dark, Light, Retro, Terminal, Flight };
+inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal, ThemeId::Flight};
 enum class ThemeFont { Interface, Technical, Raster };
 
 struct ThemeStyle
@@ -39,7 +41,7 @@ struct ThemeStyle
     float windowBorder = 1, childBorder = 1, popupBorder = 1, frameBorder = 0;
     ThemeFont font = ThemeFont::Interface;
     bool squareNeurons = false, straightConnections = false, retroBrainEffects = false;
-    bool terminalPanels = false, circuitGraph = false;
+    bool terminalPanels = false, circuitGraph = false, flightConsole = false;
     float neuronRadius = 8, connectionOpacity = .40f;
 };
 
@@ -51,6 +53,7 @@ inline const char* ThemeName(ThemeId id)
     case ThemeId::Light: return "Светлая";
     case ThemeId::Retro: return "Ретрофутуризм";
     case ThemeId::Terminal: return "Терминал 1984";
+    case ThemeId::Flight: return "БОРТ-86";
     default: return "Другая";
     }
 }
@@ -262,42 +265,74 @@ inline Theme MakeRetroTheme()
     return theme;
 }
 
-inline Theme MakeTerminalTheme()
+inline Theme MakeRasterTheme(bool flight)
 {
     Theme theme = MakeRetroTheme();
-    theme.id = ThemeId::Terminal;
+    theme.id = flight ? ThemeId::Flight : ThemeId::Terminal;
     auto& style = theme.style;
+    style.flightConsole = flight;
     style.font = ThemeFont::Raster;
     style.terminalPanels = style.circuitGraph = true;
     style.straightConnections = false;
     style.neuronRadius = 13;
     style.connectionOpacity = .60f;
 
-    const ImVec4 glass(.063f, .043f, .020f, 1), amber(1, .694f, .243f, 1), bright(1, .83f, .51f, 1);
-    const ImVec4 line(.59f, .38f, .12f, 1), faint(.32f, .20f, .065f, 1);
-    const ImVec4 key(.12f, .078f, .028f, 1), hover(.25f, .15f, .04f, 1), pressed(.37f, .21f, .04f, 1);
+    const ImVec4 glass = flight ? ImVec4(.016f,.094f,.153f,1) : ImVec4(.063f,.043f,.020f,1);
+    const ImVec4 beam = flight ? ImVec4(.463f,.965f,.886f,1) : ImVec4(1,.694f,.243f,1);
+    const ImVec4 bright = flight ? ImVec4(.86f,1,.96f,1) : ImVec4(1,.83f,.51f,1);
+    const ImVec4 line = flight ? ImVec4(.24f,.46f,.52f,1) : ImVec4(.59f,.38f,.12f,1);
+    const ImVec4 faint = flight ? ImVec4(.09f,.23f,.30f,1) : ImVec4(.32f,.20f,.065f,1);
+    const ImVec4 key = flight ? ImVec4(.05f,.19f,.25f,1) : ImVec4(.12f,.078f,.028f,1);
+    const ImVec4 hover = flight ? ImVec4(.10f,.30f,.39f,1) : ImVec4(.25f,.15f,.04f,1);
+    const ImVec4 pressed = flight ? ImVec4(.14f,.38f,.42f,1) : ImVec4(.37f,.21f,.04f,1);
     auto& p = theme.palette;
     p.panel = p.brainCanvas = p.logBackground = glass;
-    p.desktop = ImVec4(.027f, .016f, .006f, 1);
-    p.accent = amber;
+    p.accent = beam;
     p.accentHovered = p.sectionTitle = bright;
-    p.accentActive = ImVec4(.85f, .54f, .15f, 1);
-    p.muted = ImVec4(.82f, .585f, .29f, 1);
-    p.success = ImVec4(1, .88f, .60f, 1);
-    p.danger = p.confirmation = p.warning = p.predator = ImVec4(1, .47f, .20f, 1);
-    p.diagnostic = p.lowEnergy = bright;
-    p.apples = p.organicFeeder = ImVec4(1, .64f, .10f, 1);
-    p.organics = p.mixedFeeder = ImVec4(.80f, .41f, .16f, 1);
-    p.chartEvent = ImVec4(1, .81f, .47f, .65f);
-    p.positiveConnection = amber;
-    p.negativeConnection = ImVec4(1, .54f, .16f, 1);
-    p.brainPulsePositive = p.brainPulseNegative = ImVec4(1, .94f, .74f, 1);
-    p.neuronTypes = {amber, bright, bright, p.warning, p.success, p.apples};
-    p.scanline = ImVec4(1, .6f, .15f, .027f);
-    p.brainGrid = faint;
+    if (flight)
+    {
+        p.desktop = ImVec4(.07f,.12f,.16f,1);
+        p.faceplate = ImVec4(.83f,.84f,.78f,1);
+        p.chassis = ImVec4(.32f,.39f,.42f,1);
+        p.latchedKey = ImVec4(.62f,.80f,.77f,1);
+        p.runKey = ImVec4(1,.53f,.30f,1);
+        p.stripes = {ImVec4(.74f,.26f,.16f,1), ImVec4(.93f,.44f,.16f,1), ImVec4(.91f,.66f,.20f,1)};
+        p.accentActive = p.success = beam;
+        p.muted = ImVec4(.55f,.76f,.81f,1);
+        p.warning = p.lowEnergy = ImVec4(1,.68f,.33f,1);
+        p.danger = p.confirmation = p.predator = ImVec4(1,.49f,.41f,1);
+        p.diagnostic = p.apples = ImVec4(1,.85f,.48f,1);
+        p.organicFeeder = ImVec4(.45f,.77f,1,1);
+        p.organics = p.mixedFeeder = ImVec4(.77f,.68f,1,1);
+        p.chartEvent = ImVec4(.82f,.92f,1,.65f);
+        p.positiveConnection = beam;
+        p.negativeConnection = p.muted;
+        p.brainPulsePositive = p.brainPulseNegative = ImVec4(1,.97f,.79f,1);
+        p.neuronTypes = {beam, bright, bright, beam, beam, beam};
+        p.scanline = ImVec4(0,0,0,.10f);
+        p.brainGrid = ImVec4(.047f,.173f,.231f,1);
+    }
+    else
+    {
+        p.desktop = ImVec4(.027f, .016f, .006f, 1);
+        p.accentActive = ImVec4(.85f, .54f, .15f, 1);
+        p.muted = ImVec4(.82f, .585f, .29f, 1);
+        p.success = ImVec4(1, .88f, .60f, 1);
+        p.danger = p.confirmation = p.warning = p.predator = ImVec4(1, .47f, .20f, 1);
+        p.diagnostic = p.lowEnergy = bright;
+        p.apples = p.organicFeeder = ImVec4(1, .64f, .10f, 1);
+        p.organics = p.mixedFeeder = ImVec4(.80f, .41f, .16f, 1);
+        p.chartEvent = ImVec4(1, .81f, .47f, .65f);
+        p.positiveConnection = beam;
+        p.negativeConnection = ImVec4(1, .54f, .16f, 1);
+        p.brainPulsePositive = p.brainPulseNegative = ImVec4(1, .94f, .74f, 1);
+        p.neuronTypes = {beam, bright, bright, p.warning, p.success, p.apples};
+        p.scanline = ImVec4(1, .6f, .15f, .027f);
+        p.brainGrid = faint;
+    }
 
     auto& c = theme.imguiColors;
-    c[ImGuiCol_Text] = amber;
+    c[ImGuiCol_Text] = flight ? bright : beam;
     c[ImGuiCol_TextDisabled] = p.muted;
     c[ImGuiCol_WindowBg] = c[ImGuiCol_ChildBg] = c[ImGuiCol_PopupBg] = glass;
     c[ImGuiCol_Border] = c[ImGuiCol_Separator] = line;
@@ -311,9 +346,9 @@ inline Theme MakeTerminalTheme()
     c[ImGuiCol_ScrollbarGrabActive] = c[ImGuiCol_CheckMark] = bright;
     c[ImGuiCol_SliderGrab] = line;
     c[ImGuiCol_SliderGrabActive] = p.muted;
-    c[ImGuiCol_SeparatorHovered] = c[ImGuiCol_SeparatorActive] = amber;
+    c[ImGuiCol_SeparatorHovered] = c[ImGuiCol_SeparatorActive] = beam;
     c[ImGuiCol_ResizeGrip] = line;
-    c[ImGuiCol_ResizeGripHovered] = c[ImGuiCol_ResizeGripActive] = amber;
+    c[ImGuiCol_ResizeGripHovered] = c[ImGuiCol_ResizeGripActive] = beam;
     c[ImGuiCol_Tab] = c[ImGuiCol_TabUnfocused] = key;
     c[ImGuiCol_TabHovered] = hover;
     c[ImGuiCol_TabActive] = c[ImGuiCol_TabUnfocusedActive] = pressed;
@@ -323,7 +358,7 @@ inline Theme MakeTerminalTheme()
     c[ImGuiCol_TableRowBgAlt] = key;
     c[ImGuiCol_TextSelectedBg] = pressed;
     c[ImGuiCol_NavHighlight] = c[ImGuiCol_DragDropTarget] = bright;
-    c[ImGuiCol_PlotLines] = c[ImGuiCol_PlotHistogram] = amber;
+    c[ImGuiCol_PlotLines] = c[ImGuiCol_PlotHistogram] = beam;
     c[ImGuiCol_PlotLinesHovered] = c[ImGuiCol_PlotHistogramHovered] = bright;
     theme.implotColors[ImPlotCol_PlotBg] = glass;
     theme.implotColors[ImPlotCol_AxisGrid] = faint;
@@ -331,8 +366,12 @@ inline Theme MakeTerminalTheme()
     return theme;
 }
 
+inline Theme MakeTerminalTheme() { return MakeRasterTheme(false); }
+inline Theme MakeFlightTheme() { return MakeRasterTheme(true); }
+
 inline Theme MakeBuiltinTheme(ThemeId id)
 {
+    if (id == ThemeId::Flight) return MakeFlightTheme();
     if (id == ThemeId::Terminal) return MakeTerminalTheme();
     if (id == ThemeId::Light) return MakeLightTheme();
     if (id == ThemeId::Retro) return MakeRetroTheme();

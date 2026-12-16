@@ -1542,6 +1542,28 @@ struct InterfaceSmokeTest
         assert(view.contextRequested && view.contextLayer == 0 && view.contextIndex == 0);
         assert(view.contextTargetLayer == 1 && view.contextTargetIndex == 1);
         render(115, true, true);
+        vlsui::ApplyTheme(vlsui::MakeFlightTheme());
+        render(116, true, true);
+        const auto angled = view.Trace(view.NeuronPosition(0,0), view.NeuronPosition(1,1));
+        assert(angled.count == 6 && angled.points[1].y < angled.points[2].y);
+        assert(angled.points[1].x < angled.points[2].x);
+        const ImVec2 bevel((angled.points[1].x + angled.points[2].x)*.5f,
+            (angled.points[1].y + angled.points[2].y)*.5f);
+        render(117, true, true, bevel);
+        render(118, true, true, bevel, true);
+        assert(view.contextRequested && view.contextLayer == 0 && view.contextTargetIndex == 1);
+        assert(view.scope.count == 3 && view.scope.samples[2] == nodes[0].value);
+        render(118, false, true);
+        assert(view.scope.count == 3);
+        render(119, false, false);
+        assert(view.scope.count == 0);
+        vlsui::SignalScope scope;
+        for (int i = 0; i <= 40; ++i) scope.Observe(0, 0, i, (float)i);
+        assert(scope.count == 40 && scope.samples.front() == 1 && scope.samples.back() == 40);
+        scope.Observe(1, 0, 40, -.5f);
+        assert(scope.count == 1 && scope.samples.front() == -.5f);
+        scope.Observe(1, 0, 0, .5f);
+        assert(scope.count == 1 && scope.samples.front() == .5f);
         vlsui::ApplyTheme(original);
         Frame(app, surface);
     }
@@ -1634,33 +1656,63 @@ struct InterfaceSmokeTest
             app.showBrain = false;
             Frame(app, surface);
         }
-        ChooseTheme(app, surface, vlsui::ThemeId::Terminal);
-        assert(vlsui::GetTheme().style.circuitGraph && vlsui::GetTheme().style.terminalPanels);
-        assert(style.WindowRounding == 0 && style.TabRounding == 0 && style.FrameRounding == 0);
-        assert(io->FontDefault && io->FontDefault->FindGlyphNoFallback(L'Я'));
-        assert(io->FontDefault->FindGlyphNoFallback(L'Я')->AdvanceX == 7);
-        assert(ImPlot::GetStyle().Colors[ImPlotCol_PlotBg].x == vlsui::Panel().x);
-        assert(app.field == field && app.selectedObject == selected && app.ticknum == tick && CountBots(app) == count);
-        snprintf(path, sizeof(path), "%s-terminal-menu.png", prefix);
-        assert(IMG_SavePNG(surface, path) == 0);
-        if (selected)
+        for (auto theme : {vlsui::ThemeId::Terminal, vlsui::ThemeId::Flight})
         {
-            SelectInspectorTab(app, surface, "Организм");
-            app.showBrain = true;
-            Frame(app, surface); Frame(app, surface);
-            const auto node = app.nn_renderer.view.NeuronPosition(0, 0);
-            Click(app, surface, node.x, node.y);
-            assert(app.nn_renderer.view.selectedLayer == 0 && app.nn_renderer.view.selectedIndex == 0);
-            Frame(app, surface);
-            snprintf(path, sizeof(path), "%s-terminal-brain.png", prefix);
+            const bool flight = theme == vlsui::ThemeId::Flight;
+            const char* name = flight ? "bort86" : "terminal";
+            ChooseTheme(app, surface, theme);
+            assert(vlsui::GetTheme().style.flightConsole == flight);
+            assert(vlsui::GetTheme().style.circuitGraph && vlsui::GetTheme().style.terminalPanels);
+            assert(style.WindowRounding == 0 && style.TabRounding == 0 && style.FrameRounding == 0);
+            assert(io->FontDefault && io->FontDefault->FindGlyphNoFallback(L'Я'));
+            assert(io->FontDefault->FindGlyphNoFallback(L'Я')->AdvanceX == 7);
+            assert(ImPlot::GetStyle().Colors[ImPlotCol_PlotBg].x == vlsui::Panel().x);
+            assert(app.field == field && app.selectedObject == selected && app.ticknum == tick && CountBots(app) == count);
+            snprintf(path, sizeof(path), "%s-%s-menu.png", prefix, name);
             assert(IMG_SavePNG(surface, path) == 0);
-            app.showBrain = false;
-            app.showChart = true;
-            Frame(app, surface); Frame(app, surface);
-            snprintf(path, sizeof(path), "%s-terminal-chart.png", prefix);
-            assert(IMG_SavePNG(surface, path) == 0);
-            app.showChart = false;
-            Frame(app, surface);
+            if (selected)
+            {
+                SelectInspectorTab(app, surface, "Организм");
+                app.showBrain = true;
+                Frame(app, surface); Frame(app, surface);
+                const auto node = app.nn_renderer.view.NeuronPosition(0, 0);
+                Click(app, surface, node.x, node.y);
+                assert(app.nn_renderer.view.selectedLayer == 0 && app.nn_renderer.view.selectedIndex == 0);
+                Frame(app, surface);
+                snprintf(path, sizeof(path), "%s-%s-brain.png", prefix, name);
+                assert(IMG_SavePNG(surface, path) == 0);
+                if (flight)
+                {
+                    assert(app.nn_renderer.view.scope.count == 1);
+                    const auto window = ImGui::FindWindowByName("###BotBrainWindow");
+                    assert(window && window->Active);
+                    auto key = [&](int index) {
+                        Click(app, surface, window->WorkRect.Min.x + (index + .5f) * window->WorkRect.GetWidth() / 5,
+                            window->WorkRect.Max.y - 20);
+                        Frame(app, surface);
+                    };
+                    const bool filter = app.nn_renderer.view.selectedConnectionsOnly;
+                    key(2);
+                    assert(app.nn_renderer.view.selectedConnectionsOnly != filter);
+                    key(2);
+                    key(1);
+                    assert(app.brainToShow == 1 && !app.nn_renderer.view.scope.count);
+                    key(0);
+                    assert(app.brainToShow == 0);
+                    const bool running = app.simulate;
+                    key(4);
+                    assert(app.simulate != running);
+                    key(4);
+                    assert(app.simulate == running);
+                }
+                app.showBrain = false;
+                app.showChart = true;
+                Frame(app, surface); Frame(app, surface);
+                snprintf(path, sizeof(path), "%s-%s-chart.png", prefix, name);
+                assert(IMG_SavePNG(surface, path) == 0);
+                app.showChart = false;
+                Frame(app, surface);
+            }
         }
         ChooseTheme(app, surface, vlsui::ThemeId::Dark);
         assert(ImGui::GetStyle().Colors[ImGuiCol_WindowBg].x == vlsui::MakeDefaultTheme().imguiColors[ImGuiCol_WindowBg].x);
@@ -1857,6 +1909,29 @@ struct InterfaceSmokeTest
                 assert(IMG_SavePNG(resized, "compact-brain-window.png") == 0);
                 app.showBrain = false;
                 Frame(app, resized);
+            }
+            if (size.x == 1920)
+            {
+                // Exercise the console's step key after all fixed-tick comparisons.
+                vlsui::ApplyTheme(vlsui::MakeFlightTheme());
+                app.showBrain = true;
+                app.brainToShow = 0;
+                Frame(app, resized); Frame(app, resized);
+                const auto window = ImGui::FindWindowByName(vlsui::BrainWindowTitle);
+                assert(window && window->Active && !app.simulate);
+                const auto node = app.nn_renderer.view.NeuronPosition(0, 0);
+                Click(app, resized, node.x, node.y);
+                const auto before = app.ticknum;
+                const int limit = app.limit_ticks_per_second;
+                app.limit_ticks_per_second = 0;
+                Click(app, resized, window->WorkRect.Min.x + .7f * window->WorkRect.GetWidth(), window->WorkRect.Max.y - 20);
+                Frame(app, resized);
+                assert(app.ticknum == before + 1 && !app.simulate);
+                if (app.showBrain && app.selectedObject)
+                    assert(app.nn_renderer.view.scope.count == 2);
+                app.limit_ticks_per_second = limit;
+                app.showBrain = false;
+                vlsui::ApplyTheme(vlsui::MakeDefaultTheme());
             }
             previousSurface = resized;
         }

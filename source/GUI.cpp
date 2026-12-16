@@ -445,13 +445,13 @@ void Main::DrawSidePanelWindow()
 								   ImVec4(color[0] / 255.0f, color[1] / 255.0f, color[2] / 255.0f, 1.0f),
 								   ImGuiColorEditFlags_NoTooltip, ImVec2(28.0f, 28.0f));
 				ImGui::SameLine();
-				if (ImGui::Button("Цвет линии", ImVec2(130.0f, 28.0f)))
+				if (vlsui::PanelButton("Цвет линии", ImVec2(130.0f, 28.0f)))
 				{
 					field->RepaintBot((Bot *)selectedObject, Bot::GetRandomColor(), 1);
 				}
 				vlsui::ItemTooltip("Перекрасить выбранного бота и его близких родственников в случайный цвет.");
 				ImGui::SameLine();
-				if (ImGui::Button("Мозг", ImVec2(-1.0f, 28.0f)))
+				if (vlsui::PanelButton("Мозг", ImVec2(-1.0f, 28.0f)))
 				{
 					showBrain = !showBrain;
 				}
@@ -485,7 +485,7 @@ void Main::DrawSidePanelWindow()
 			ImGui::SetNextItemWidth(-1.0f);
 			ImGui::SliderInt("##InspectorPS", &field->photosynthesisReward, 0, GUI_Max_food, "%d");
 			ImGui::Checkbox("Появление яблок", &field->params.spawnApples);
-			if (ImGui::Button("Все условия среды", ImVec2(-1.0f, 34.0f)))
+			if (vlsui::PanelButton("Все условия среды", ImVec2(-1.0f, 34.0f)))
 				showAdaptation = true;
 			vlsui::ItemTooltip("C · ограничения размножения, отбор, органика и остальные условия");
 			vlsui::SectionTitle("Отрисовка");
@@ -523,20 +523,20 @@ void Main::DrawSidePanelWindow()
 
 			vlsui::SectionTitle("Быстрые действия");
 			float actionWidth = vlsui::HalfWidth();
-			if (ImGui::Button("Стена", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton("Стена", ImVec2(actionWidth, 34.0f)))
 			{
 				PlaceWorldWall();
 			}
 			vlsui::ItemTooltip("Вертикальная стена в X=0 (F2)");
 			ImGui::SameLine();
-			if (ImGui::Button("Органика", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton("Органика", ImVec2(actionWidth, 34.0f)))
 			{
 				DropWorldOrganics();
 			}
 			vlsui::ItemTooltip("Насыпать органику в верхней части мира (F3)");
 
 			vlsui::SectionTitle("Быстрое сохранение", "отдельный слот Classic");
-			if (ImGui::Button("Сохранить F5", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton("Сохранить F5", ImVec2(actionWidth, 34.0f)))
 			{
 				QuickSaveWorld();
 			}
@@ -544,7 +544,7 @@ void Main::DrawSidePanelWindow()
 			ImGui::SameLine();
 			const bool hasClassicQuickSave = std::filesystem::exists(QuicksaveFilename);
 			ImGui::BeginDisabled(!hasClassicQuickSave);
-			if (ImGui::Button("Загрузить F9", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton("Загрузить F9", ImVec2(actionWidth, 34.0f)))
 			{
 				QuickLoadWorld();
 			}
@@ -574,29 +574,29 @@ void Main::DrawSidePanelWindow()
 			{
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (ImGui::Button("Сохранения", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("Сохранения", ImVec2(-1.0f, 34.0f)))
 				{
 					LoadFilenames();
 					showSaveLoad = !showSaveLoad;
 				}
 				ImGui::TableSetColumnIndex(1);
-				if (ImGui::Button("Инструменты", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("Инструменты", ImVec2(-1.0f, 34.0f)))
 					showDangerous = !showDangerous;
 
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (ImGui::Button("Среда", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("Среда", ImVec2(-1.0f, 34.0f)))
 					showAdaptation = !showAdaptation;
 				ImGui::TableSetColumnIndex(1);
-				if (ImGui::Button("График", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("График", ImVec2(-1.0f, 34.0f)))
 					showChart = !showChart;
 
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (ImGui::Button("Справка", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("Справка", ImVec2(-1.0f, 34.0f)))
 					showInfo = !showInfo;
 				ImGui::TableSetColumnIndex(1);
-				if (ImGui::Button("Выход", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton("Выход", ImVec2(-1.0f, 34.0f)))
 					showExitConfirm = true;
 				ImGui::EndTable();
 			}
@@ -1221,9 +1221,12 @@ void Main::DrawBotBrainWindow()
     // Views give the bot its own genome copy: edits do not touch relatives.
     auto current = selected->GetActiveBrain();
     auto initial = selected->GetInitialBrain();
-    vlsui::DrawBrainWindow(showBrain, brainToShow, &current, &initial,
+    const auto action = vlsui::DrawBrainWindow(showBrain, brainToShow, &current, &initial,
         nn_renderer, selected->GetNeuronSummary(), 1.0f, 1.0f, false, ticknum, simulate);
     selected->RecheckBrain();
+    // A tick can remove the selected bot. Finish all brain access first.
+    if (action == vlsui::BrainAction::ToggleRun) Pause();
+    if (action == vlsui::BrainAction::Step) MakeStep();
 }
 
 void Main::DrawWindows()

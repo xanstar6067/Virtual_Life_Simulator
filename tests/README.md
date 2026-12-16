@@ -105,6 +105,11 @@ Cyrillic font, angular controls, plot colors and node selection, and right-click
 the bend of a negative connection. Both engines capture `*-terminal-menu.png`,
 `*-terminal-brain.png` and `*-terminal-chart.png` for visual inspection.
 
+БОРТ-86 checks cover the theme dropdown, picking a bevelled connection,
+the 40-sample neuron scope, version and filter keys, pause, run and single-step
+controls. Both engines capture `*-bort86-menu.png`, `*-bort86-brain.png` and
+`*-bort86-chart.png` at wide and compact sizes.
+
 Theme persistence checks use an explicit absolute path under each isolated test
 artifact directory (`theme-preferences/Настройки/ui.ini`), never the real SDL user
 preferences directory. All built-in themes are saved/reloaded; missing, invalid

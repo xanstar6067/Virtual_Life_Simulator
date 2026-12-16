@@ -100,15 +100,42 @@ inline void PrepareToolWindow(const ImVec2& preferredSize, const ImVec2& minimum
 	}
 }
 
-inline void DrawPanelFrame()
+// Painted nameplate. It occupies unused space only and has no hit target.
+inline void DrawFlightPlate(float left, float right, float middle, bool onTitle = false)
+{
+    if (right - left < 118) return;
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto& p = Palette();
+    const auto ink = ImGui::GetColorU32(p.desktop);
+    if (!onTitle)
+        draw->AddRectFilled(ImVec2(left,middle-12), ImVec2(right,middle+12), ImGui::GetColorU32(p.faceplate));
+    for (int i = 0; i < 3; ++i)
+    {
+        const float y = middle - 7 + 5*i;
+        draw->AddRectFilled(ImVec2(left+5,y), ImVec2(right-100,y+4), ImGui::GetColorU32(p.stripes[i]));
+    }
+    draw->AddText(ImVec2(right-93, middle-7), ink, "БОРТ-86");
+    for (float x = right-36; x < right-6; x += 6)
+        draw->AddRectFilled(ImVec2(x,middle-7), ImVec2(x+3,middle+7), ink);
+}
+
+inline void DrawPanelFrame(const char* title = nullptr)
 {
     const auto origin = ImGui::GetWindowPos();
     const auto size = ImGui::GetWindowSize();
     const ImVec2 end(origin.x + size.x, origin.y + size.y);
     auto* draw = ImGui::GetWindowDrawList();
     draw->PushClipRectFullScreen();
-    draw->AddRect(ImVec2(origin.x + 3, origin.y + 3), ImVec2(end.x - 3, end.y - 3),
-        ImGui::GetColorU32(ImGuiCol_Border));
+    if (GetTheme().style.flightConsole)
+    {
+        draw->AddRect(ImVec2(origin.x+2,origin.y+2), ImVec2(end.x-2,end.y-2),
+            ImGui::GetColorU32(Palette().chassis), 0, 0, 4);
+        if (title)
+            DrawFlightPlate(origin.x + ImGui::CalcTextSize(title,nullptr,true).x + 25,
+                end.x - 35, origin.y + ImGui::GetFrameHeight()*.5f, true);
+    }
+    else draw->AddRect(ImVec2(origin.x + 3, origin.y + 3), ImVec2(end.x - 3, end.y - 3),
+            ImGui::GetColorU32(ImGuiCol_Border));
     const auto scanline = ImGui::GetColorU32(Palette().scanline);
     for (float y = origin.y + 6; y < end.y - 3; y += 3)
         draw->AddRectFilled(ImVec2(origin.x + 4, y), ImVec2(end.x - 4, y + 1), scanline);
@@ -120,12 +147,13 @@ inline bool BeginToolWindow(const char* title, bool* open)
     if (!GetTheme().style.terminalPanels)
         return ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
 
-    ImGui::PushStyleColor(ImGuiCol_TitleBg, Palette().muted);
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, Accent());
+    const bool flight = GetTheme().style.flightConsole;
+    ImGui::PushStyleColor(ImGuiCol_TitleBg, flight ? Palette().faceplate : Palette().muted);
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, flight ? Palette().faceplate : Accent());
     ImGui::PushStyleColor(ImGuiCol_Text, Panel());
     const bool visible = ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
     ImGui::PopStyleColor(3);
-    if (visible) DrawPanelFrame();
+    if (visible) DrawPanelFrame(title);
     return visible;
 }
 
@@ -178,7 +206,7 @@ inline void DrawThemeMenu()
         ImGui::TextWrapped("Не удалось сохранить тему. При следующем запуске выбор может не восстановиться.");
 }
 
-inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& color)
+inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& color, bool latched = false)
 {
 	ImVec4 hovered(
 		(color.x + 0.10f > 1.0f) ? 1.0f : color.x + 0.10f,
@@ -192,13 +220,37 @@ inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& c
 	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered);
 	ImGui::PushStyleColor(ImGuiCol_ButtonActive, active);
 	bool pressed = ImGui::Button(label, size);
+    if (GetTheme().style.flightConsole && ImGui::IsItemVisible())
+    {
+        const auto a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+        const bool down = latched || ImGui::IsItemActive();
+        const auto light = ImGui::GetColorU32(ImGuiCol_Text, .28f);
+        const auto shade = ImGui::GetColorU32(Panel());
+        auto* draw = ImGui::GetWindowDrawList();
+        draw->AddRectFilled(ImVec2(a.x+1,a.y+1),ImVec2(b.x-1,a.y+3),down ? light : ImGui::GetColorU32(Palette().sectionTitle));
+        draw->AddRectFilled(ImVec2(a.x+1,b.y-(down ? 2 : 4)),ImVec2(b.x-1,b.y-1),light);
+        if (latched)
+        {
+            const float x = (a.x+b.x)*.5f;
+            draw->AddRectFilled(ImVec2(x-12,a.y+2),ImVec2(x+12,a.y+7),shade);
+            draw->AddRectFilled(ImVec2(x-11,a.y+3),ImVec2(x+11,a.y+6),ImGui::GetColorU32(Accent()));
+        }
+    }
 	ImGui::PopStyleColor(3);
 	if (GetTheme().style.terminalPanels) ImGui::PopStyleColor();
 	return pressed;
 }
 
+inline bool PanelButton(const char* label, const ImVec2& size)
+{
+    if (GetTheme().style.flightConsole) return ColoredButton(label, size, Palette().faceplate);
+    return ImGui::Button(label, size);
+}
+
 inline bool ModeButton(const char* label, bool selected, const ImVec2& size)
 {
+    if (GetTheme().style.flightConsole)
+        return ColoredButton(label, size, selected ? Palette().latchedKey : Palette().faceplate, selected);
 	if (selected)
 	{
 		if (GetTheme().style.terminalPanels) ImGui::PushStyleColor(ImGuiCol_Text, Panel());
@@ -323,11 +375,13 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	actions.seed = ModeButton("Заселить мир", needsPopulation, ImVec2(layout.compact ? 125.0f : 155.0f, 36.0f));
 	ItemTooltip("F1 · Добавить стартовую группу случайных ботов к текущему миру");
 	ImGui::SameLine();
-	actions.pause = ModeButton(running ? "Пауза" : "Запустить", !needsPopulation, ImVec2(layout.compact ? 98.0f : 108.0f, 36.0f));
+	const ImVec2 runSize(layout.compact ? 98.0f : 108.0f, 36.0f);
+	actions.pause = GetTheme().style.flightConsole ? ColoredButton(running ? "ПАУЗА" : "ПУСК", runSize, Palette().runKey)
+		: ModeButton(running ? "Пауза" : "Запустить", !needsPopulation, runSize);
 	ItemTooltip("Space / Pause · запуск и остановка симуляции");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(running);
-	actions.step = ImGui::Button("Один шаг", ImVec2(layout.compact ? 90.0f : 100.0f, 36.0f));
+	actions.step = PanelButton("Один шаг", ImVec2(layout.compact ? 90.0f : 100.0f, 36.0f));
 	ImGui::EndDisabled();
 	ItemTooltip("Num + · шаг симуляции на паузе");
 	ImGui::SameLine();
@@ -343,8 +397,11 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	ImGui::SliderInt("##HeaderTPS", &tpsLimit, 0, maxTPS, "%d тиков/с");
 	ItemTooltip("Лимит скорости симуляции. 0 — без ограничения. Ctrl + щелчок — ввести точное значение. Фактическая скорость показана внизу (TPS).");
 	ImGui::SameLine();
+	if (GetTheme().style.flightConsole)
+		DrawFlightPlate(ImGui::GetCursorScreenPos().x, ImGui::GetWindowPos().x + ImGui::GetWindowSize().x -
+			ImGui::GetStyle().WindowPadding.x - savesWidth - 8, ImGui::GetCursorScreenPos().y + 18);
 	ImGui::SetCursorPosX(ImGui::GetWindowSize().x - ImGui::GetStyle().WindowPadding.x - savesWidth);
-	actions.saves = ImGui::Button("Сохранения", ImVec2(savesWidth, 36.0f));
+	actions.saves = PanelButton("Сохранения", ImVec2(savesWidth, 36.0f));
 	ItemTooltip("Z · сохранение и загрузка миров и отдельных ботов");
 	ImGui::PopStyleVar();
 	ImGui::End();
