@@ -30,8 +30,8 @@ struct ThemePalette
         {.32f, .77f, .62f, 1}, {.43f, .65f, .93f, 1}, {.84f, .87f, .88f, 1}, {.70f, .51f, .83f, 1}}};
 };
 
-enum class ThemeId { Custom, Dark, Light, Retro, Terminal, Flight };
-inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal, ThemeId::Flight};
+enum class ThemeId { Custom, Dark, Light, Retro, Terminal, Flight, Genesis };
+inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal, ThemeId::Flight, ThemeId::Genesis};
 enum class ThemeFont { Interface, Technical, Raster };
 
 struct ThemeStyle
@@ -41,7 +41,8 @@ struct ThemeStyle
     float windowBorder = 1, childBorder = 1, popupBorder = 1, frameBorder = 0;
     ThemeFont font = ThemeFont::Interface;
     bool squareNeurons = false, straightConnections = false, retroBrainEffects = false;
-    bool terminalPanels = false, circuitGraph = false, flightConsole = false;
+    bool terminalPanels = false, circuitGraph = false, flightConsole = false, geneticsLab = false;
+    bool HasSignalConsole() const { return flightConsole || geneticsLab; }
     float neuronRadius = 8, connectionOpacity = .40f;
 };
 
@@ -53,6 +54,7 @@ inline const char* ThemeName(ThemeId id)
     case ThemeId::Light: return "Светлая";
     case ThemeId::Retro: return "Ретрофутуризм";
     case ThemeId::Terminal: return "Терминал 1984";
+    case ThemeId::Genesis: return "ГЕНЕЗИС-88";
     case ThemeId::Flight: return "БОРТ-86";
     default: return "Другая";
     }
@@ -265,31 +267,52 @@ inline Theme MakeRetroTheme()
     return theme;
 }
 
-inline Theme MakeRasterTheme(bool flight)
+inline Theme MakeRasterTheme(ThemeId id)
 {
+    const bool flight = id == ThemeId::Flight;
+    const bool lab = id == ThemeId::Genesis;
     Theme theme = MakeRetroTheme();
-    theme.id = flight ? ThemeId::Flight : ThemeId::Terminal;
+    theme.id = id;
     auto& style = theme.style;
     style.flightConsole = flight;
+    style.geneticsLab = lab;
     style.font = ThemeFont::Raster;
     style.terminalPanels = style.circuitGraph = true;
-    style.straightConnections = false;
+    style.straightConnections = lab;
     style.neuronRadius = 13;
     style.connectionOpacity = .60f;
 
-    const ImVec4 glass = flight ? ImVec4(.016f,.094f,.153f,1) : ImVec4(.063f,.043f,.020f,1);
-    const ImVec4 beam = flight ? ImVec4(.463f,.965f,.886f,1) : ImVec4(1,.694f,.243f,1);
-    const ImVec4 bright = flight ? ImVec4(.86f,1,.96f,1) : ImVec4(1,.83f,.51f,1);
-    const ImVec4 line = flight ? ImVec4(.24f,.46f,.52f,1) : ImVec4(.59f,.38f,.12f,1);
-    const ImVec4 faint = flight ? ImVec4(.09f,.23f,.30f,1) : ImVec4(.32f,.20f,.065f,1);
-    const ImVec4 key = flight ? ImVec4(.05f,.19f,.25f,1) : ImVec4(.12f,.078f,.028f,1);
-    const ImVec4 hover = flight ? ImVec4(.10f,.30f,.39f,1) : ImVec4(.25f,.15f,.04f,1);
-    const ImVec4 pressed = flight ? ImVec4(.14f,.38f,.42f,1) : ImVec4(.37f,.21f,.04f,1);
+    const ImVec4 glass = lab ? ImVec4(.012f,.067f,.051f,1) : flight ? ImVec4(.016f,.094f,.153f,1) : ImVec4(.063f,.043f,.020f,1);
+    const ImVec4 beam = lab ? ImVec4(.384f,1,.624f,1) : flight ? ImVec4(.463f,.965f,.886f,1) : ImVec4(1,.694f,.243f,1);
+    const ImVec4 bright = lab ? ImVec4(.86f,1,.87f,1) : flight ? ImVec4(.86f,1,.96f,1) : ImVec4(1,.83f,.51f,1);
+    const ImVec4 line = lab ? ImVec4(.204f,.506f,.357f,1) : flight ? ImVec4(.24f,.46f,.52f,1) : ImVec4(.59f,.38f,.12f,1);
+    const ImVec4 faint = lab ? ImVec4(.063f,.20f,.14f,1) : flight ? ImVec4(.09f,.23f,.30f,1) : ImVec4(.32f,.20f,.065f,1);
+    const ImVec4 key = lab ? ImVec4(.031f,.118f,.086f,1) : flight ? ImVec4(.05f,.19f,.25f,1) : ImVec4(.12f,.078f,.028f,1);
+    const ImVec4 hover = lab ? ImVec4(.08f,.28f,.18f,1) : flight ? ImVec4(.10f,.30f,.39f,1) : ImVec4(.25f,.15f,.04f,1);
+    const ImVec4 pressed = lab ? ImVec4(.12f,.37f,.24f,1) : flight ? ImVec4(.14f,.38f,.42f,1) : ImVec4(.37f,.21f,.04f,1);
     auto& p = theme.palette;
     p.panel = p.brainCanvas = p.logBackground = glass;
     p.accent = beam;
     p.accentHovered = p.sectionTitle = bright;
-    if (flight)
+    if (lab)
+    {
+        p.desktop = ImVec4(.008f,.035f,.023f,1);
+        p.accentActive = p.success = beam;
+        p.muted = ImVec4(.55f,.81f,.65f,1);
+        p.runKey = p.warning = p.lowEnergy = ImVec4(1,.53f,.81f,1);
+        p.danger = p.confirmation = p.predator = ImVec4(1,.46f,.40f,1);
+        p.diagnostic = p.apples = ImVec4(.94f,.91f,.42f,1);
+        p.organicFeeder = ImVec4(.43f,.85f,1,1);
+        p.organics = p.mixedFeeder = ImVec4(.78f,.66f,1,1);
+        p.chartEvent = ImVec4(1,.53f,.81f,.65f);
+        p.positiveConnection = beam;
+        p.negativeConnection = p.muted;
+        p.brainPulsePositive = p.brainPulseNegative = bright;
+        p.neuronTypes = {beam, bright, bright, beam, beam, beam};
+        p.scanline = ImVec4(0,0,0,.10f);
+        p.brainGrid = ImVec4(.043f,.145f,.102f,1);
+    }
+    else if (flight)
     {
         p.desktop = ImVec4(.07f,.12f,.16f,1);
         p.faceplate = ImVec4(.83f,.84f,.78f,1);
@@ -366,11 +389,14 @@ inline Theme MakeRasterTheme(bool flight)
     return theme;
 }
 
-inline Theme MakeTerminalTheme() { return MakeRasterTheme(false); }
-inline Theme MakeFlightTheme() { return MakeRasterTheme(true); }
+inline Theme MakeTerminalTheme() { return MakeRasterTheme(ThemeId::Terminal); }
+inline Theme MakeFlightTheme() { return MakeRasterTheme(ThemeId::Flight); }
+
+inline Theme MakeGenesisTheme() { return MakeRasterTheme(ThemeId::Genesis); }
 
 inline Theme MakeBuiltinTheme(ThemeId id)
 {
+    if (id == ThemeId::Genesis) return MakeGenesisTheme();
     if (id == ThemeId::Flight) return MakeFlightTheme();
     if (id == ThemeId::Terminal) return MakeTerminalTheme();
     if (id == ThemeId::Light) return MakeLightTheme();

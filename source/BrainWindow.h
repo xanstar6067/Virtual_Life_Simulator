@@ -7,7 +7,7 @@ namespace vlsui
 inline constexpr const char* BrainWindowTitle = "Мозг бота###BotBrainWindow";
 enum class BrainAction { None, Step, ToggleRun };
 
-inline BrainAction FlightControls(int& version, bool& filter, bool running)
+inline BrainAction SignalControls(int& version, bool& filter, bool running)
 {
     const float gap = ImGui::GetStyle().ItemSpacing.x;
     const float unit = (ImGui::GetContentRegionAvail().x - gap*4) / 5;
@@ -53,7 +53,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 				   std::clamp(renderer.windowPosition.y, 12.0f, (std::max)(12.0f, display.y - size.y - 12.0f))));
 	}
 	const bool circuit = GetTheme().style.circuitGraph;
-	const bool flight = GetTheme().style.flightConsole;
+	const bool console = GetTheme().style.HasSignalConsole();
 	if (!BeginToolWindow(circuit ? "МОЗГ БОТА###BotBrainWindow" : BrainWindowTitle, &open))
 	{
 		ImGui::End();
@@ -71,7 +71,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	}
 
 	// Compact segmented switch, with both choices visible, in the graph's toolbar.
-	if (!flight)
+	if (!console)
 	{
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(2, 8));
 		if (ModeButton("Текущий", version == 0, ImVec2(92, 28)))
@@ -91,7 +91,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	ImGui::SetNextItemWidth((std::min)(170.0f, ImGui::GetContentRegionAvail().x));
 	ImGui::SliderFloat("##BrainZoom", &renderer.view.zoomPercent, 50, 250, "%.0f %%", ImGuiSliderFlags_AlwaysClamp);
 	ItemTooltip("Масштаб схемы относительно размера окна");
-	if (flight)
+	if (console)
 	{
 		ImGui::SameLine();
 		ImGui::Checkbox("Эффекты", &renderer.view.effectsEnabled);
@@ -99,6 +99,20 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ImGui::GetStyle().FramePadding.y);
 		if (version == 0) DrawStatus(running);
 		else ImGui::TextDisabled("АРХИВ");
+        if (GetTheme().style.geneticsLab)
+        {
+            const float width = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x
+                - ImGui::GetItemRectMax().x - ImGui::GetStyle().ItemSpacing.x;
+            if (width > 150)
+            {
+                ImGui::SameLine();
+                ImGui::Dummy(ImVec2(width,28));
+                const auto pos = ImGui::GetItemRectMin();
+                const float end = ImGui::GetItemRectMax().x;
+                ImGui::GetWindowDrawList()->AddText(ImVec2(end-72,pos.y+7), ImGui::GetColorU32(Accent()), "ГЕНЕЗИС-88");
+                DrawHelix(pos.x+5, end-84, pos.y+14, 11, renderer.view.effectsEnabled && version == 0 ? tick : 0);
+            }
+        }
 	}
 	// A version switch invalidates the old selection until Render rebinds it.
 	const bool selected = renderer.selectedNeuron &&
@@ -120,34 +134,34 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	ImGui::Text("Только этот нейрон: %zu / %zu", renderer.history.Position(version, historyLayer, historyIndex),
 		renderer.history.Size(version, historyLayer, historyIndex));
 	ItemTooltip("У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота.");
-	if (!flight) ImGui::Checkbox("Только связи выбранного нейрона", &renderer.view.selectedConnectionsOnly);
-    if (!flight && GetTheme().style.retroBrainEffects)
+	if (!console) ImGui::Checkbox("Только связи выбранного нейрона", &renderer.view.selectedConnectionsOnly);
+    if (!console && GetTheme().style.retroBrainEffects)
     {
         ImGui::SameLine();
         ImGui::Checkbox("Эффекты", &renderer.view.effectsEnabled);
         ItemTooltip("Мигающие уголки и индикатор шагов мира. Импульсы на выбранных связях движутся скачками; на паузе замирают.");
     }
     renderer.view.SetSimulationState(tick, running, version == 0);
-	if (!flight) ImGui::TextWrapped("%s", version == 0 ? "Текущий мозг управляет этим ботом." : "Начальный мозг наследуют будущие потомки.");
+	if (!console) ImGui::TextWrapped("%s", version == 0 ? "Текущий мозг управляет этим ботом." : "Начальный мозг наследуют будущие потомки.");
 
 	const bool wide = ImGui::GetContentRegionAvail().x >= 720.0f;
 	auto details = [&]() {
 		auto neuron = renderer.selectedNeuron;
 		if (neuron)
 		{
-			const bool split = flight && !wide && ImGui::BeginTable("##SignalReadout", 2, ImGuiTableFlags_SizingStretchSame);
+			const bool split = console && !wide && ImGui::BeginTable("##SignalReadout", 2, ImGuiTableFlags_SizingStretchSame);
 			if (split) ImGui::TableNextColumn();
-			if (flight) ImGui::TextColored(Warning(), "НЕЙРОН %02d/%02d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
+			if (console) ImGui::TextColored(Warning(), "НЕЙРОН %02d/%02d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
 			else ImGui::Text("Слой %d · нейрон %d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
 			ImGui::TextUnformatted(renderer.selectedNeuronTypeName);
 			if (*renderer.selectedNeuronCaption)
 				ImGui::TextWrapped("%s", renderer.selectedNeuronCaption);
 			if (split) ImGui::TableNextColumn();
-			if (flight && version != 0) ImGui::TextDisabled("НЕТ СИГНАЛА");
-			else ImGui::Text(flight ? "СИГНАЛ  %+.3f" : "Значение: %.3f", renderer.selectedNeuronValue);
+			if (console && version != 0) ImGui::TextDisabled("НЕТ СИГНАЛА");
+			else ImGui::Text(console ? "СИГНАЛ  %+.3f" : "Значение: %.3f", renderer.selectedNeuronValue);
 			if (circuit && version == 0)
 				DrawLevel(std::abs(renderer.selectedNeuronValue));
-			if (flight && version == 0) renderer.view.scope.Draw(split ? 36.0f : 50.0f);
+			if (console && version == 0) renderer.view.scope.Draw(split ? 36.0f : 50.0f);
 			if (split) ImGui::EndTable();
 			if ((int)neuron->type == 5)
 				ImGui::Text("Память: %.3f", renderer.selectedNeuronMemory);
@@ -202,7 +216,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 			ImGui::Text("Связей: %d", summary.connections);
 		}
 	};
-	const float controlsHeight = flight ? 36.0f + ImGui::GetStyle().ItemSpacing.y : 0;
+	const float controlsHeight = console ? 36.0f + ImGui::GetStyle().ItemSpacing.y : 0;
 	const float bodyHeight =
 		(std::max)(120.0f, ImGui::GetContentRegionAvail().y - controlsHeight - 2.0f * ImGui::GetStyle().CellPadding.y - 4.0f);
 	if (wide && ImGui::BeginTable("##BrainBody", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_SizingStretchProp))
@@ -215,7 +229,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 		ImGui::TextColored(NeuralGraphView::Positive(), circuit ? "+ Сплошная" : "+ Связи");
 		ImGui::SameLine();
 		ImGui::TextColored(NeuralGraphView::Negative(), circuit ? "- Пунктир" : "- Связи");
-		if (flight && ImGui::GetContentRegionAvail().x > 270)
+		if (console && ImGui::GetContentRegionAvail().x > 270)
 		{
 			ImGui::SameLine();
 			ImGui::TextColored(Warning(), "Выбрано");
@@ -236,7 +250,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	}
 	// Keep popup IDs outside the responsive table: menus survive a layout resize.
 	renderer.DrawEditor(version == 0 ? current : initial, version);
-	const auto action = flight ? FlightControls(version, renderer.view.selectedConnectionsOnly, running) : BrainAction::None;
+	const auto action = console ? SignalControls(version, renderer.view.selectedConnectionsOnly, running) : BrainAction::None;
 	ImGui::End();
 	return action;
 }

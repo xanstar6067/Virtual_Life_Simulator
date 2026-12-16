@@ -1557,6 +1557,13 @@ struct InterfaceSmokeTest
         assert(view.scope.count == 3);
         render(119, false, false);
         assert(view.scope.count == 0);
+        vlsui::ApplyTheme(vlsui::MakeGenesisTheme());
+        render(120, true, true);
+        const auto direct = view.Trace(view.NeuronPosition(0,0), view.NeuronPosition(1,1));
+        assert(direct.count == 2);
+        render(121, true, true, direct.At(.5f));
+        render(122, true, true, direct.At(.5f), true);
+        assert(view.contextRequested && view.contextLayer == 0 && view.contextTargetIndex == 1);
         vlsui::SignalScope scope;
         for (int i = 0; i <= 40; ++i) scope.Observe(0, 0, i, (float)i);
         assert(scope.count == 40 && scope.samples.front() == 1 && scope.samples.back() == 40);
@@ -1656,12 +1663,14 @@ struct InterfaceSmokeTest
             app.showBrain = false;
             Frame(app, surface);
         }
-        for (auto theme : {vlsui::ThemeId::Terminal, vlsui::ThemeId::Flight})
+        for (auto theme : {vlsui::ThemeId::Terminal, vlsui::ThemeId::Flight, vlsui::ThemeId::Genesis})
         {
             const bool flight = theme == vlsui::ThemeId::Flight;
-            const char* name = flight ? "bort86" : "terminal";
+            const bool lab = theme == vlsui::ThemeId::Genesis;
+            const char* name = lab ? "genesis88" : flight ? "bort86" : "terminal";
             ChooseTheme(app, surface, theme);
             assert(vlsui::GetTheme().style.flightConsole == flight);
+            assert(vlsui::GetTheme().style.geneticsLab == lab);
             assert(vlsui::GetTheme().style.circuitGraph && vlsui::GetTheme().style.terminalPanels);
             assert(style.WindowRounding == 0 && style.TabRounding == 0 && style.FrameRounding == 0);
             assert(io->FontDefault && io->FontDefault->FindGlyphNoFallback(L'Я'));
@@ -1681,7 +1690,7 @@ struct InterfaceSmokeTest
                 Frame(app, surface);
                 snprintf(path, sizeof(path), "%s-%s-brain.png", prefix, name);
                 assert(IMG_SavePNG(surface, path) == 0);
-                if (flight)
+                if (flight || lab)
                 {
                     assert(app.nn_renderer.view.scope.count == 1);
                     const auto window = ImGui::FindWindowByName("###BotBrainWindow");

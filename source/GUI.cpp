@@ -366,7 +366,7 @@ void Main::DrawSidePanelWindow()
 	const auto layout = vlsui::CalculateLayout(windowWidth, windowHeight);
 	int displayMode = (int)renderType;
 	const auto actions =
-		vlsui::DrawWorkspaceHeader(layout, simulate, limit_ticks_per_second, GUI_Max_tps, showFirstPopulationHint);
+		vlsui::DrawWorkspaceHeader(layout, simulate, limit_ticks_per_second, GUI_Max_tps, showFirstPopulationHint, ticknum);
 	if (actions.seed)
 		SpawnInitialPopulation();
 	if (actions.pause)

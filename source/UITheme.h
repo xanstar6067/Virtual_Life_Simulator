@@ -101,6 +101,32 @@ inline void PrepareToolWindow(const ImVec2& preferredSize, const ImVec2& minimum
 }
 
 // Painted nameplate. It occupies unused space only and has no hit target.
+inline void DrawHelix(float left, float right, float middle, float amplitude, unsigned tick)
+{
+    if (right - left < 48) return;
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto green = ImGui::GetColorU32(Accent()), pink = ImGui::GetColorU32(Palette().runKey);
+    const auto rung = ImGui::GetColorU32(ImGuiCol_Border);
+    const float phase = (tick % 64) * (6.2831853f / 64);
+    ImVec2 lastA, lastB;
+    for (int i = 0; left + i*6 < right - 1; ++i)
+    {
+        const float x = left + i*6;
+        const float dy = std::round(amplitude * std::sin(i*.36f + phase));
+        const ImVec2 a(x,middle+dy), b(x,middle-dy);
+        draw->AddLine(a,b,rung);
+        if (i)
+        {
+            draw->AddLine(lastA,a,green,1.5f);
+            draw->AddLine(lastB,b,pink,1.5f);
+        }
+        draw->AddRectFilled(ImVec2(x-1,a.y-1),ImVec2(x+2,a.y+2),green);
+        draw->AddRectFilled(ImVec2(x-1,b.y-1),ImVec2(x+2,b.y+2),pink);
+        lastA = a;
+        lastB = b;
+    }
+}
+
 inline void DrawFlightPlate(float left, float right, float middle, bool onTitle = false)
 {
     if (right - left < 118) return;
@@ -367,7 +393,7 @@ struct HeaderActions
 };
 
 inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
-	bool running, int& tpsLimit, int maxTPS, bool needsPopulation)
+	bool running, int& tpsLimit, int maxTPS, bool needsPopulation, unsigned tick)
 {
 	HeaderActions actions;
 	BeginWorkspaceWindow("##WorkspaceHeader", layout.header);
@@ -376,7 +402,7 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	ItemTooltip("F1 · Добавить стартовую группу случайных ботов к текущему миру");
 	ImGui::SameLine();
 	const ImVec2 runSize(layout.compact ? 98.0f : 108.0f, 36.0f);
-	actions.pause = GetTheme().style.flightConsole ? ColoredButton(running ? "ПАУЗА" : "ПУСК", runSize, Palette().runKey)
+	actions.pause = GetTheme().style.HasSignalConsole() ? ColoredButton(running ? "ПАУЗА" : "ПУСК", runSize, Palette().runKey)
 		: ModeButton(running ? "Пауза" : "Запустить", !needsPopulation, runSize);
 	ItemTooltip("Space / Pause · запуск и остановка симуляции");
 	ImGui::SameLine();
@@ -400,6 +426,15 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	if (GetTheme().style.flightConsole)
 		DrawFlightPlate(ImGui::GetCursorScreenPos().x, ImGui::GetWindowPos().x + ImGui::GetWindowSize().x -
 			ImGui::GetStyle().WindowPadding.x - savesWidth - 8, ImGui::GetCursorScreenPos().y + 18);
+    if (GetTheme().style.geneticsLab)
+    {
+        const auto pos = ImGui::GetCursorScreenPos();
+        const float end = ImGui::GetWindowPos().x + ImGui::GetWindowSize().x - ImGui::GetStyle().WindowPadding.x - savesWidth - 8;
+        const float label = ImGui::CalcTextSize("ГЕНЕЗИС-88").x;
+        if (end - pos.x > label + 8)
+            ImGui::GetWindowDrawList()->AddText(ImVec2(pos.x,pos.y+11),ImGui::GetColorU32(Accent()),"ГЕНЕЗИС-88");
+        DrawHelix(pos.x + label + 12, end, pos.y + 18, 13, tick);
+    }
 	ImGui::SetCursorPosX(ImGui::GetWindowSize().x - ImGui::GetStyle().WindowPadding.x - savesWidth);
 	actions.saves = PanelButton("Сохранения", ImVec2(savesWidth, 36.0f));
 	ItemTooltip("Z · сохранение и загрузка миров и отдельных ботов");
