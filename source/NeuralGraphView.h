@@ -172,7 +172,9 @@ struct SignalScope
         samples[count-1] = value;
     }
 
-    void Draw(float h) const
+    bool histogram = true;
+
+    void Draw(float h)
     {
         const auto start = ImGui::GetCursorScreenPos();
         const float w = (std::max)(8.f, ImGui::GetContentRegionAvail().x);
@@ -183,6 +185,28 @@ struct SignalScope
         for (int i = 1; i < 4; ++i)
             draw->AddLine(ImVec2(start.x,start.y+h*i/4),ImVec2(start.x+w,start.y+h*i/4),grid);
         draw->AddRect(start,ImVec2(start.x+w,start.y+h),ImGui::GetColorU32(ImGuiCol_Border));
+        if (GetTheme().style.spectr)
+        {
+            if (ImGui::InvisibleButton("##SignalMode", ImVec2(w,h))) histogram = !histogram;
+            ItemTooltip(histogram ? "Модуль сигнала за 40 наблюдений. Щелчок — осциллограф."
+                : "Сигнал со знаком. Ноль по центру. Щелчок — столбцы.");
+            if (histogram)
+            {
+                const float dx = (w-4)/samples.size(), dy = (h-4)/10;
+                for (int i = 0; i < count; ++i)
+                {
+                    const float x = start.x+w-2-(count-i)*dx;
+                    const int levels = (int)std::round(10 * (std::min)(1.f,std::abs(samples[i])));
+                    for (int j = 0; j < levels; ++j)
+                    {
+                        const float y = start.y+h-2-(j+1)*dy;
+                        draw->AddRectFilled(ImVec2(x,y),ImVec2(x+(std::max)(1.f,dx-1),y+dy-1),
+                            SpectrLevelColor(j*.1f));
+                    }
+                }
+                return;
+            }
+        }
         float peak = 1;
         for (int i = 0; i < count; ++i) peak = (std::max)(peak,std::abs(samples[i]));
         ImVec2 previous;
@@ -199,6 +223,7 @@ struct SignalScope
                 draw->AddRectFilled(ImVec2(p.x-2,p.y-2),ImVec2(p.x+3,p.y+3),ImGui::GetColorU32(Warning()));
             previous = p;
         }
+        if (GetTheme().style.spectr) return;
         ImGui::Dummy(ImVec2(w,h));
         ItemTooltip("Последние 40 наблюдаемых значений. Ноль по центру. Масштаб подстраивается под амплитуду.");
     }
@@ -266,7 +291,7 @@ struct NeuralGraphView
 	CircuitTrace Trace(ImVec2 a, ImVec2 b) const
 	{
 		if (GetTheme().style.straightConnections) return CircuitTrace(a, b);
-		return CircuitTrace(a, b, columnStep, 44 * scale, GetTheme().style.flightConsole);
+		return CircuitTrace(a, b, columnStep, 44 * scale, GetTheme().style.flightConsole || GetTheme().style.spectr);
 	}
 
 	static ImVec2 CurvePoint(const ImVec2& a, const ImVec2& b, float t)
@@ -351,6 +376,7 @@ struct NeuralGraphView
 			maxRows = (std::max)(maxRows, count);
 		const float fitX = (available.x - 24.0f) / ((counts.size() - 1) * 90.0f + 64.0f);
 		const bool circuit = GetTheme().style.circuitGraph;
+        const bool spectr = GetTheme().style.spectr;
         const bool lab = GetTheme().style.geneticsLab;
         const bool console = GetTheme().style.HasSignalConsole();
         if (!console || !liveBrain) scope = {};
@@ -509,7 +535,14 @@ struct NeuralGraphView
 			const ImVec2 position = NeuronPosition(layer, 0);
 			const float top = center.y + pan.y - (maxRows - 1) * 22.0f * scale - (circuit ? radius + (console ? 22 : 19) : 30);
             ImVec4 text = Muted();
-            if (console)
+            if (spectr)
+            {
+                const float half = columnStep*.5f-1;
+                const auto fill = layer == 0 ? Accent() : layer == (int)counts.size()-1 ? Negative() : Muted();
+                draw->AddRectFilled(ImVec2(position.x-half,top-1),ImVec2(position.x+half,top+15),ImGui::GetColorU32(fill));
+                text = Panel();
+            }
+            else if (console)
             {
                 const bool port = layer == 0 || layer == (int)counts.size()-1;
                 const float half = columnStep*.5f-1;
@@ -524,7 +557,8 @@ struct NeuralGraphView
 		{
 			const auto& colors = Palette().neuronTypes;
 			const ImVec2 p = NeuronPosition(node.layer, node.index);
-            const auto color = ImGui::ColorConvertFloat4ToU32(colors[std::clamp(node.type, 0, 5)]);
+            const auto color = ImGui::ColorConvertFloat4ToU32(spectr && node.layer == 0 ? Accent()
+                : spectr && node.layer == (int)counts.size()-1 ? Negative() : colors[std::clamp(node.type, 0, 5)]);
             const bool selected = node.layer == selectedLayer && node.index == selectedIndex;
             const bool target = IsConnecting() && CanLinkTo(node.layer, node.index);
             if (circuit)
@@ -546,17 +580,34 @@ struct NeuralGraphView
                 }
                 else
                 {
+                    if (spectr && radius >= 5)
+                    {
+                        if (selected)
+                            draw->AddRect(ImVec2(start.x-3,start.y-3),ImVec2(end.x+3,end.y+3),ink,0,0,2);
+                        else
+                            draw->AddRectFilled(ImVec2(start.x+3,start.y+3),ImVec2(end.x+3,end.y+3),
+                                ImGui::GetColorU32(Palette().desktop));
+                    }
                     draw->AddRectFilled(start, end, inverted ? ink : paper);
                     draw->AddRect(start, end, inverted ? ink : color, 0, 0, radius >= 10 ? 2.0f : 1.0f);
                 }
-                if (console && !inverted && radius >= 10 && (node.layer == 0 || node.layer == (int)counts.size()-1))
+                if (console && !spectr && !inverted && radius >= 10 && (node.layer == 0 || node.layer == (int)counts.size()-1))
                     draw->AddRect(ImVec2(start.x+3,start.y+3),ImVec2(end.x-3,end.y-3),color);
-                if (radius >= 8)
+                const bool meter = spectr && liveBrain && radius >= 5;
+                if (meter)
+                {
+                    const float left = start.x+2, right = end.x-2, bottom = end.y-2;
+                    const float level = (std::min)(1.f,std::abs(node.value));
+                    draw->AddRectFilled(ImVec2(left,bottom-2),ImVec2(right,bottom),ImGui::GetColorU32(ImGuiCol_TableBorderLight));
+                    if (level > 0)
+                        draw->AddRectFilled(ImVec2(left,bottom-2),ImVec2(left+(right-left)*level,bottom),inverted ? paper : color);
+                }
+                if (radius >= (meter ? 9 : 8))
                 {
                     static const char* symbols[] = {"+", "В", "Д", "?", "Р", "М"};
                     const char* symbol = symbols[std::clamp(node.type, 0, 5)];
                     const auto size = ImGui::CalcTextSize(symbol);
-                    draw->AddText(ImVec2(p.x-size.x*.5f, p.y-size.y*.5f), inverted ? paper : color, symbol);
+                    draw->AddText(ImVec2(p.x-size.x*.5f, p.y-size.y*.5f-(meter ? 2 : 0)), inverted ? paper : color, symbol);
                 }
                 if (target)
                     draw->AddRect(ImVec2(start.x-4,start.y-4), ImVec2(end.x+4,end.y+4), ink, 0, 0, 2);
@@ -574,7 +625,7 @@ struct NeuralGraphView
                     draw->AddRect(ImVec2(p.x-radius-3, p.y-radius-3), ImVec2(p.x+radius+3, p.y+radius+3),
                         ImGui::ColorConvertFloat4ToU32(circuit ? Palette().sectionTitle : Palette().predator), 0, 0, 1.5f);
                 else if (!console) draw->AddCircle(p, radius + 4.0f, ImGui::GetColorU32(ImGuiCol_Text), 0, 1.5f);
-                if (lab && node.layer > 0 && node.layer + 1 < (int)counts.size()) continue;
+                if (spectr || (lab && node.layer > 0 && node.layer + 1 < (int)counts.size())) continue;
                 if (console || HasRetroEffects())
                 {
                     const int phase = (int)(now * 10) % 8;

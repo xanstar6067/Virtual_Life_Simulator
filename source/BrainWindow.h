@@ -22,7 +22,7 @@ inline BrainAction SignalControls(int& version, bool& filter, bool running)
     ItemTooltip("Показать только связи выбранного нейрона.");
     ImGui::SameLine();
     ImGui::BeginDisabled(version != 0 || running);
-    const bool step = PanelButton("ШАГ", size);
+    const bool step = GetTheme().style.spectr ? ColoredButton("ШАГ", size, Palette().faceplate) : PanelButton("ШАГ", size);
     ImGui::EndDisabled();
     ItemTooltip("Один шаг всей симуляции.");
     ImGui::SameLine();

@@ -1490,6 +1490,7 @@ struct InterfaceSmokeTest
         const std::vector<vlsui::GraphNeuron> nodes{{0, 0, 1, "", "", 1}, {1, 0, 0, "", "", .5f}, {1, 1, 2, "", "", 1}};
         const std::vector<vlsui::GraphConnection> edges{{0, 0, 1, 0, 1}, {0, 0, 1, 1, -1}};
         const std::vector<int> counts{1, 2};
+        ImVec2 scopeCenter;
         auto render = [&](unsigned tick, bool running, bool live, ImVec2 mouse = ImVec2(-100, -100), bool right = false) {
             SDLBeginScene();
             io->DisplaySize = ImVec2((float)surface->w, (float)surface->h);
@@ -1501,6 +1502,13 @@ struct InterfaceSmokeTest
             ImGui::SetNextWindowPos(ImVec2(20, 20));
             ImGui::SetNextWindowSize(ImVec2((float)surface->w - 40, (float)surface->h - 40));
             ImGui::Begin("Ретрофутуризм — эффекты", nullptr, ImGuiWindowFlags_NoSavedSettings);
+            if (vlsui::GetTheme().style.spectr)
+            {
+                view.scope.Draw(50);
+                scopeCenter = ImGui::GetItemRectMin();
+                scopeCenter.x += 50;
+                scopeCenter.y += 25;
+            }
             view.SetSimulationState(tick, running, live);
             view.Draw(nodes, edges, counts, ImGui::GetContentRegionAvail());
             ImGui::End();
@@ -1564,6 +1572,18 @@ struct InterfaceSmokeTest
         render(121, true, true, direct.At(.5f));
         render(122, true, true, direct.At(.5f), true);
         assert(view.contextRequested && view.contextLayer == 0 && view.contextTargetIndex == 1);
+        vlsui::ApplyTheme(vlsui::MakeSpectrTheme());
+        for (int i = 0; i < 40; ++i) view.scope.Observe(0, 0, 123+i, (i-20)*.05f);
+        render(162, false, true);
+        assert(view.scope.histogram);
+        for (bool expectedMode : {false, true})
+        {
+            io->MouseDown[0] = true;
+            render(162, false, true, scopeCenter);
+            io->MouseDown[0] = false;
+            render(162, false, true, scopeCenter);
+            assert(view.scope.histogram == expectedMode && view.scope.count == 40);
+        }
         vlsui::SignalScope scope;
         for (int i = 0; i <= 40; ++i) scope.Observe(0, 0, i, (float)i);
         assert(scope.count == 40 && scope.samples.front() == 1 && scope.samples.back() == 40);
@@ -1663,14 +1683,16 @@ struct InterfaceSmokeTest
             app.showBrain = false;
             Frame(app, surface);
         }
-        for (auto theme : {vlsui::ThemeId::Terminal, vlsui::ThemeId::Flight, vlsui::ThemeId::Genesis})
+        for (auto theme : {vlsui::ThemeId::Terminal, vlsui::ThemeId::Flight, vlsui::ThemeId::Genesis, vlsui::ThemeId::Spectr})
         {
             const bool flight = theme == vlsui::ThemeId::Flight;
             const bool lab = theme == vlsui::ThemeId::Genesis;
-            const char* name = lab ? "genesis88" : flight ? "bort86" : "terminal";
+            const bool spectr = theme == vlsui::ThemeId::Spectr;
+            const char* name = spectr ? "spectr89" : lab ? "genesis88" : flight ? "bort86" : "terminal";
             ChooseTheme(app, surface, theme);
             assert(vlsui::GetTheme().style.flightConsole == flight);
             assert(vlsui::GetTheme().style.geneticsLab == lab);
+            assert(vlsui::GetTheme().style.spectr == spectr);
             assert(vlsui::GetTheme().style.circuitGraph && vlsui::GetTheme().style.terminalPanels);
             assert(style.WindowRounding == 0 && style.TabRounding == 0 && style.FrameRounding == 0);
             assert(io->FontDefault && io->FontDefault->FindGlyphNoFallback(L'Я'));
@@ -1690,7 +1712,7 @@ struct InterfaceSmokeTest
                 Frame(app, surface);
                 snprintf(path, sizeof(path), "%s-%s-brain.png", prefix, name);
                 assert(IMG_SavePNG(surface, path) == 0);
-                if (flight || lab)
+                if (flight || lab || spectr)
                 {
                     assert(app.nn_renderer.view.scope.count == 1);
                     const auto window = ImGui::FindWindowByName("###BotBrainWindow");

@@ -145,6 +145,25 @@ inline void DrawFlightPlate(float left, float right, float middle, bool onTitle 
         draw->AddRectFilled(ImVec2(x,middle-7), ImVec2(x+3,middle+7), ink);
 }
 
+inline void DrawSpectrPlate(float x, float end, float y)
+{
+    if (end-x < 112) return;
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto ink = ImGui::GetColorU32(Panel());
+    draw->AddRectFilled(ImVec2(x,y-10),ImVec2(end,y+10),ImGui::GetColorU32(Palette().faceplate));
+    x += 4;
+    for (const auto& stripe : Palette().stripes)
+    {
+        draw->AddQuadFilled(ImVec2(x+6,y-7),ImVec2(x+13,y-7),ImVec2(x+7,y+7),ImVec2(x,y+7),
+            ImGui::GetColorU32(stripe));
+        x += 9;
+    }
+    draw->AddText(ImVec2(x+8,y-7),ink,"СПЕКТР-89");
+    if (end-x > 90)
+        for (int dy = -6; dy <= 6; dy += 3)
+            draw->AddRectFilled(ImVec2(x+80,y+dy),ImVec2(end-5,y+dy+1),ink);
+}
+
 inline void DrawPanelFrame(const char* title = nullptr)
 {
     const auto origin = ImGui::GetWindowPos();
@@ -162,6 +181,14 @@ inline void DrawPanelFrame(const char* title = nullptr)
     }
     else draw->AddRect(ImVec2(origin.x + 3, origin.y + 3), ImVec2(end.x - 3, end.y - 3),
             ImGui::GetColorU32(ImGuiCol_Border));
+    if (GetTheme().style.spectr)
+    {
+        if (title)
+            DrawSpectrPlate(origin.x + ImGui::CalcTextSize(title,nullptr,true).x + 25,
+                end.x - 35, origin.y + ImGui::GetFrameHeight()*.5f);
+        draw->PopClipRect();
+        return;
+    }
     const auto scanline = ImGui::GetColorU32(Palette().scanline);
     for (float y = origin.y + 6; y < end.y - 3; y += 3)
         draw->AddRectFilled(ImVec2(origin.x + 4, y), ImVec2(end.x - 4, y + 1), scanline);
@@ -173,9 +200,9 @@ inline bool BeginToolWindow(const char* title, bool* open)
     if (!GetTheme().style.terminalPanels)
         return ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
 
-    const bool flight = GetTheme().style.flightConsole;
-    ImGui::PushStyleColor(ImGuiCol_TitleBg, flight ? Palette().faceplate : Palette().muted);
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, flight ? Palette().faceplate : Accent());
+    const bool plate = GetTheme().style.flightConsole || GetTheme().style.spectr;
+    ImGui::PushStyleColor(ImGuiCol_TitleBg, plate ? Palette().faceplate : Palette().muted);
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, plate ? Palette().faceplate : Accent());
     ImGui::PushStyleColor(ImGuiCol_Text, Panel());
     const bool visible = ImGui::Begin(title, open, ImGuiWindowFlags_NoCollapse);
     ImGui::PopStyleColor(3);
@@ -232,6 +259,21 @@ inline void DrawThemeMenu()
         ImGui::TextWrapped("Не удалось сохранить тему. При следующем запуске выбор может не восстановиться.");
 }
 
+inline void DrawSpectrKey(bool selected)
+{
+    if (!GetTheme().style.spectr || !ImGui::IsItemVisible()) return;
+    const auto a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto shadow = ImGui::GetColorU32(Palette().desktop);
+    if (selected || ImGui::IsItemActive())
+        draw->AddRect(ImVec2(a.x+2,a.y+2),ImVec2(b.x-2,b.y-2),shadow);
+    else
+    {
+        draw->AddRectFilled(ImVec2(b.x,a.y+3),ImVec2(b.x+3,b.y+3),shadow);
+        draw->AddRectFilled(ImVec2(a.x+3,b.y),ImVec2(b.x,b.y+3),shadow);
+    }
+}
+
 inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& color, bool latched = false)
 {
 	ImVec4 hovered(
@@ -246,6 +288,7 @@ inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& c
 	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered);
 	ImGui::PushStyleColor(ImGuiCol_ButtonActive, active);
 	bool pressed = ImGui::Button(label, size);
+    DrawSpectrKey(latched);
     if (GetTheme().style.flightConsole && ImGui::IsItemVisible())
     {
         const auto a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
@@ -270,7 +313,9 @@ inline bool ColoredButton(const char* label, const ImVec2& size, const ImVec4& c
 inline bool PanelButton(const char* label, const ImVec2& size)
 {
     if (GetTheme().style.flightConsole) return ColoredButton(label, size, Palette().faceplate);
-    return ImGui::Button(label, size);
+    const bool pressed = ImGui::Button(label, size);
+    DrawSpectrKey(false);
+    return pressed;
 }
 
 inline bool ModeButton(const char* label, bool selected, const ImVec2& size)
@@ -286,6 +331,7 @@ inline bool ModeButton(const char* label, bool selected, const ImVec2& size)
 	}
 
 	bool pressed = ImGui::Button(label, size);
+    DrawSpectrKey(selected);
 
 	if (selected)
 	{
@@ -342,6 +388,11 @@ inline void IntegerSetting(const char* label, int* value, int minimum, int maxim
 	ImGui::PopID();
 }
 
+inline ImU32 SpectrLevelColor(float level)
+{
+    return ImGui::GetColorU32(level < .55f ? Accent() : level < .8f ? Warning() : Palette().negativeConnection);
+}
+
 inline void DrawLevel(float fraction)
 {
 	if (!GetTheme().style.terminalPanels)
@@ -357,7 +408,8 @@ inline void DrawLevel(float fraction)
 	auto* draw = ImGui::GetWindowDrawList();
 	for (int i = 0; i < segments; ++i)
 	{
-		const auto color = ImGui::GetColorU32(i < filled ? ImGuiCol_PlotHistogram : ImGuiCol_TableBorderLight);
+		const auto color = GetTheme().style.spectr && i < filled ? SpectrLevelColor(float(i)/segments)
+            : ImGui::GetColorU32(i < filled ? ImGuiCol_PlotHistogram : ImGuiCol_TableBorderLight);
 		draw->AddRectFilled(ImVec2(start.x + i*pitch, start.y), ImVec2(start.x + (i+1)*pitch - 1, start.y + 6), color);
 	}
 	ImGui::Dummy(ImVec2(width, 6));
@@ -426,6 +478,9 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	if (GetTheme().style.flightConsole)
 		DrawFlightPlate(ImGui::GetCursorScreenPos().x, ImGui::GetWindowPos().x + ImGui::GetWindowSize().x -
 			ImGui::GetStyle().WindowPadding.x - savesWidth - 8, ImGui::GetCursorScreenPos().y + 18);
+    if (GetTheme().style.spectr)
+        DrawSpectrPlate(ImGui::GetCursorScreenPos().x, ImGui::GetWindowPos().x + ImGui::GetWindowSize().x -
+            ImGui::GetStyle().WindowPadding.x - savesWidth - 8, ImGui::GetCursorScreenPos().y + 18);
     if (GetTheme().style.geneticsLab)
     {
         const auto pos = ImGui::GetCursorScreenPos();
