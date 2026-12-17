@@ -1,11 +1,61 @@
 #pragma once
 
 #include "NeuralGraphView.h"
+#include <string_view>
 
 namespace vlsui
 {
 inline constexpr const char* BrainWindowTitle = "Мозг бота###BotBrainWindow";
 enum class BrainAction { None, Step, ToggleRun };
+
+inline BrainAction PhosphorPrompt(NeuralGraphView& view, const std::vector<int>& counts, bool current, bool running)
+{
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("A>");
+    ImGui::SameLine(0, 3);
+    ImGui::SetNextItemWidth(-1);
+    const auto uppercase = [](ImGuiInputTextCallbackData* data) {
+        if (data->EventChar >= L'а' && data->EventChar <= L'я')
+            data->EventChar -= L'а'-L'А';
+        return 0;
+    };
+    const bool submit = ImGui::InputTextWithHint("##PhosphorCommand",
+        view.commandError ? "ОШИБКА / ПРОВЕРЬТЕ КОМАНДУ" : "   B2 / СВЯЗИ / ПУСК / ПАУЗА / ШАГ",
+        view.command, sizeof(view.command), ImGuiInputTextFlags_EnterReturnsTrue |
+        ImGuiInputTextFlags_CharsUppercase | ImGuiInputTextFlags_CharsNoBlank |
+        ImGuiInputTextFlags_CallbackCharFilter, uppercase);
+    ItemTooltip("Введите адрес нейрона латиницей или команду и нажмите Enter. Шаг доступен на паузе в текущем мозге.");
+    if (!ImGui::IsItemActive() && !view.command[0] && !view.commandError &&
+        (!view.effectsEnabled || int(ImGui::GetTime()*2)%2 == 0))
+    {
+        const auto a = ImGui::GetItemRectMin(), pad = ImGui::GetStyle().FramePadding;
+        const ImVec2 p(a.x+pad.x,a.y+pad.y);
+        ImGui::GetWindowDrawList()->AddRectFilled(p,ImVec2(p.x+7,p.y+ImGui::GetFontSize()),ImGui::GetColorU32(Accent()));
+    }
+    if (!submit) return BrainAction::None;
+
+    const std::string_view input(view.command);
+    BrainAction result = BrainAction::None;
+    view.commandError = false;
+    if (input == "СВЯЗИ")
+        view.selectedConnectionsOnly = !view.selectedConnectionsOnly;
+    else if (current && (input == "ПУСК" || input == "ПАУЗА"))
+    {
+        if (running != (input == "ПУСК")) result = BrainAction::ToggleRun;
+    }
+    else if (current && !running && input == "ШАГ")
+        result = BrainAction::Step;
+    else if (input.size() == 2 && input[0] >= 'A' && input[0]-'A' < int(counts.size())
+        && input[1] >= '1' && input[1]-'1' < counts[input[0]-'A'])
+    {
+        view.CancelLink();
+        view.selectedLayer = input[0]-'A';
+        view.selectedIndex = input[1]-'1';
+    }
+    else view.commandError = true;
+    view.command[0] = 0;
+    return result;
+}
 
 inline BrainAction SignalControls(int& version, bool& filter, bool running)
 {
@@ -54,6 +104,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	}
 	const bool circuit = GetTheme().style.circuitGraph;
 	const bool console = GetTheme().style.HasSignalConsole();
+    const bool phosphor = GetTheme().style.phosphor;
 	if (!BeginToolWindow(circuit ? "МОЗГ БОТА###BotBrainWindow" : BrainWindowTitle, &open))
 	{
 		ImGui::End();
@@ -95,6 +146,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	{
 		ImGui::SameLine();
 		ImGui::Checkbox("Эффекты", &renderer.view.effectsEnabled);
+        if (phosphor) ItemTooltip("Мигание всего адреса в такт выделению на поле. Выключите для постоянной инверсии.");
 		ImGui::SameLine();
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ImGui::GetStyle().FramePadding.y);
 		if (version == 0) DrawStatus(running);
@@ -131,9 +183,15 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	ImGui::EndDisabled();
 	ItemTooltip("Повторить отменённое изменение только выбранного нейрона");
 	ImGui::SameLine();
-	ImGui::Text("Только этот нейрон: %zu / %zu", renderer.history.Position(version, historyLayer, historyIndex),
-		renderer.history.Size(version, historyLayer, historyIndex));
-	ItemTooltip("У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота.");
+    BrainAction command = BrainAction::None;
+    if (phosphor)
+        command = PhosphorPrompt(renderer.view, renderer.layerCounts, version == 0, running);
+    else
+    {
+        ImGui::Text("Только этот нейрон: %zu / %zu", renderer.history.Position(version, historyLayer, historyIndex),
+            renderer.history.Size(version, historyLayer, historyIndex));
+        ItemTooltip("У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота.");
+    }
 	if (!console) ImGui::Checkbox("Только связи выбранного нейрона", &renderer.view.selectedConnectionsOnly);
     if (!console && GetTheme().style.retroBrainEffects)
     {
@@ -151,7 +209,13 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 		{
 			const bool split = console && !wide && ImGui::BeginTable("##SignalReadout", 2, ImGuiTableFlags_SizingStretchSame);
 			if (split) ImGui::TableNextColumn();
-			if (console) ImGui::TextColored(Warning(), "НЕЙРОН %02d/%02d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
+            if (phosphor)
+            {
+                ImGui::TextColored(Warning(), "НЕЙРОН [%c%d]", 'A'+renderer.view.selectedLayer, renderer.view.selectedIndex+1);
+                const int l = renderer.view.selectedLayer, n = renderer.view.selectedIndex;
+                ImGui::TextDisabled("ИСТОРИЯ %zu / %zu", renderer.history.Position(version,l,n), renderer.history.Size(version,l,n));
+            }
+			else if (console) ImGui::TextColored(Warning(), "НЕЙРОН %02d/%02d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
 			else ImGui::Text("Слой %d · нейрон %d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
 			ImGui::TextUnformatted(renderer.selectedNeuronTypeName);
 			if (*renderer.selectedNeuronCaption)
@@ -252,6 +316,6 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	renderer.DrawEditor(version == 0 ? current : initial, version);
 	const auto action = console ? SignalControls(version, renderer.view.selectedConnectionsOnly, running) : BrainAction::None;
 	ImGui::End();
-	return action;
+	return action != BrainAction::None ? action : command;
 }
 } // namespace vlsui

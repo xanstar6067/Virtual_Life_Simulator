@@ -179,6 +179,22 @@ struct SignalScope
         const auto start = ImGui::GetCursorScreenPos();
         const float w = (std::max)(8.f, ImGui::GetContentRegionAvail().x);
         auto* draw = ImGui::GetWindowDrawList();
+        if (GetTheme().style.phosphor)
+        {
+            // One raster column per observation, right aligned like the terminal readout.
+            const float dx = w / samples.size(), dy = h / 8;
+            for (int i = 0; i < count; ++i)
+            {
+                const float x = start.x+w-(count-i)*dx;
+                const int levels = int(std::round(8 * (std::min)(1.f,std::abs(samples[i]))));
+                const float bottom = start.y+h;
+                draw->AddRectFilled(ImVec2(x,bottom-(std::max)(1.f,levels*dy)),
+                    ImVec2(x+(std::max)(1.f,dx-1),bottom),ImGui::GetColorU32(Accent()));
+            }
+            ImGui::Dummy(ImVec2(w,h));
+            ItemTooltip("Модуль сигнала за 40 наблюдений. Полная высота соответствует единице.");
+            return;
+        }
         const auto grid = ImGui::GetColorU32(ImGuiCol_TableBorderLight);
         for (int i = 1; i < 8; ++i)
             draw->AddLine(ImVec2(start.x+w*i/8,start.y),ImVec2(start.x+w*i/8,start.y+h),grid);
@@ -236,6 +252,9 @@ struct NeuralGraphView
     BrainActivity activity;
     SignalScope scope;
     bool effectsEnabled = true, simulationRunning = false, liveBrain = true;
+    bool fieldCursorVisible = true;
+    char command[32]{};
+    bool commandError = false;
     unsigned simulationTick = 0;
     void SetSimulationState(unsigned tick, bool running, bool current)
     {
@@ -271,6 +290,8 @@ struct NeuralGraphView
 	void ClearSelection()
 	{
         scope = {};
+        command[0] = 0;
+        commandError = false;
 		selectedLayer = selectedIndex = -1;
 		CancelLink();
 		contextRequested = false;
@@ -377,6 +398,7 @@ struct NeuralGraphView
 		const float fitX = (available.x - 24.0f) / ((counts.size() - 1) * 90.0f + 64.0f);
 		const bool circuit = GetTheme().style.circuitGraph;
         const bool spectr = GetTheme().style.spectr;
+        const bool phosphor = GetTheme().style.phosphor;
         const bool lab = GetTheme().style.geneticsLab;
         const bool console = GetTheme().style.HasSignalConsole();
         if (!console || !liveBrain) scope = {};
@@ -385,6 +407,10 @@ struct NeuralGraphView
 		// In short windows keep the routing space between columns even when rows are tight.
 		columnStep = 90 * (circuit ? std::clamp(fitX, .1f, 1.0f) * zoomPercent / 100 : scale);
 		const float radius = GetTheme().style.neuronRadius * scale;
+        // A text cell is wider than it is tall. Use the same bounds for picking and drawing.
+        const bool showAddress = phosphor && columnStep >= 36 && 44*scale >= ImGui::GetFontSize()+1;
+        const float cellX = showAddress ? ImGui::CalcTextSize("[A1]").x*.5f+2 : (std::min)(columnStep*.35f, radius*2);
+        const float cellY = showAddress ? ImGui::GetFontSize()*.5f : radius;
 		const GraphNeuron* hoveredNeuron = nullptr;
 		float nearest = (std::max)(11.0f, radius + 4.0f);
 		const bool overPlot = hovered && mouse.y >= canvasMin.y + 24.0f;
@@ -393,6 +419,12 @@ struct NeuralGraphView
 			for (const auto& node : neurons)
 			{
 				const ImVec2 p = NeuronPosition(node.layer, node.index);
+                if (phosphor && std::abs(p.x-mouse.x) <= cellX && std::abs(p.y-mouse.y) <= cellY)
+                {
+                    hoveredNeuron = &node;
+                    break;
+                }
+                if (showAddress) continue;
 				const float distance = GetTheme().style.squareNeurons
                     ? (std::max)(std::abs(p.x - mouse.x), std::abs(p.y - mouse.y))
                     : std::hypot(p.x - mouse.x, p.y - mouse.y);
@@ -464,7 +496,7 @@ struct NeuralGraphView
 		}
 		ImDrawList* draw = ImGui::GetWindowDrawList();
 		draw->PushClipRect(ImVec2(canvasMin.x, canvasMin.y+24.0f), canvasMax, true);
-		if (console)
+		if (console && !phosphor)
 		{
 			const auto grid = ImGui::GetColorU32(Palette().brainGrid);
 			for (float x = canvasMin.x + 4; x < canvasMax.x; x += 24)
@@ -472,7 +504,7 @@ struct NeuralGraphView
 			for (float y = canvasMin.y + 28; y < canvasMax.y; y += 24)
 				draw->AddLine(ImVec2(canvasMin.x,y), ImVec2(canvasMax.x,y), grid);
 		}
-		else if (circuit)
+		else if (circuit && !phosphor)
 		{
 			const auto grid = ImGui::GetColorU32(Palette().brainGrid);
 			for (float x = canvasMin.x + 4; x < canvasMax.x; x += 16)
@@ -515,7 +547,12 @@ struct NeuralGraphView
 		for (int layer = 0; layer < (int)counts.size(); ++layer)
 		{
 			char label[32];
-            if (console)
+            if (phosphor)
+            {
+                if (columnStep < 10) continue;
+                snprintf(label,sizeof(label),columnStep >= 48 ? "СЛОЙ %c" : "%c",'A'+layer);
+            }
+            else if (console)
             {
                 if (columnStep >= 48 && layer == 0) snprintf(label,sizeof(label),"ВХОДЫ");
                 else if (columnStep >= 48 && layer == (int)counts.size()-1) snprintf(label,sizeof(label),"ВЫХОДЫ");
@@ -542,7 +579,7 @@ struct NeuralGraphView
                 draw->AddRectFilled(ImVec2(position.x-half,top-1),ImVec2(position.x+half,top+15),ImGui::GetColorU32(fill));
                 text = Panel();
             }
-            else if (console)
+            else if (console && !phosphor)
             {
                 const bool port = layer == 0 || layer == (int)counts.size()-1;
                 const float half = columnStep*.5f-1;
@@ -561,7 +598,27 @@ struct NeuralGraphView
                 : spectr && node.layer == (int)counts.size()-1 ? Negative() : colors[std::clamp(node.type, 0, 5)]);
             const bool selected = node.layer == selectedLayer && node.index == selectedIndex;
             const bool target = IsConnecting() && CanLinkTo(node.layer, node.index);
-            if (circuit)
+            if (phosphor)
+            {
+                // Hover must not mask the selected cell's reverse-video phase.
+                const bool inverse = selected ? (!HasRetroEffects() || fieldCursorVisible) : hoveredNeuron == &node;
+                const auto paper = ImGui::GetColorU32(Palette().brainCanvas);
+                const auto ink = ImGui::GetColorU32(selected || target ? Warning() : Accent());
+                const ImVec2 a(p.x-cellX,p.y-cellY), b(p.x+cellX,p.y+cellY);
+                draw->AddRectFilled(a,b,inverse ? ink : paper);
+                if (showAddress)
+                {
+                    char address[16];
+                    snprintf(address,sizeof(address),target ? "<%c%d>" : "[%c%d]",'A'+node.layer,node.index+1);
+                    draw->AddText(ImVec2(a.x+2,a.y),inverse ? paper : ink,address);
+                }
+                else if (!inverse)
+                {
+                    const float r = target ? .75f : .45f;
+                    draw->AddRectFilled(ImVec2(p.x-r*cellX,p.y-r*cellY),ImVec2(p.x+r*cellX,p.y+r*cellY),ink);
+                }
+            }
+            else if (circuit)
             {
                 const ImVec2 start(p.x-radius, p.y-radius), end(p.x+radius, p.y+radius);
                 const auto ink = ImGui::GetColorU32(console && selected ? Warning() : Palette().sectionTitle);
@@ -625,7 +682,7 @@ struct NeuralGraphView
                     draw->AddRect(ImVec2(p.x-radius-3, p.y-radius-3), ImVec2(p.x+radius+3, p.y+radius+3),
                         ImGui::ColorConvertFloat4ToU32(circuit ? Palette().sectionTitle : Palette().predator), 0, 0, 1.5f);
                 else if (!console) draw->AddCircle(p, radius + 4.0f, ImGui::GetColorU32(ImGuiCol_Text), 0, 1.5f);
-                if (spectr || (lab && node.layer > 0 && node.layer + 1 < (int)counts.size())) continue;
+                if (phosphor || spectr || (lab && node.layer > 0 && node.layer + 1 < (int)counts.size())) continue;
                 if (console || HasRetroEffects())
                 {
                     const int phase = (int)(now * 10) % 8;

@@ -30,8 +30,9 @@ struct ThemePalette
         {.32f, .77f, .62f, 1}, {.43f, .65f, .93f, 1}, {.84f, .87f, .88f, 1}, {.70f, .51f, .83f, 1}}};
 };
 
-enum class ThemeId { Custom, Dark, Light, Retro, Terminal, Flight, Genesis, Spectr };
-inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal, ThemeId::Flight, ThemeId::Genesis, ThemeId::Spectr};
+enum class ThemeId { Custom, Dark, Light, Retro, Terminal, Flight, Genesis, Spectr, Phosphor };
+inline constexpr ThemeId BuiltinThemes[] = {ThemeId::Dark, ThemeId::Light, ThemeId::Retro, ThemeId::Terminal,
+    ThemeId::Flight, ThemeId::Genesis, ThemeId::Spectr, ThemeId::Phosphor};
 enum class ThemeFont { Interface, Technical, Raster };
 
 struct ThemeStyle
@@ -42,7 +43,8 @@ struct ThemeStyle
     ThemeFont font = ThemeFont::Interface;
     bool squareNeurons = false, straightConnections = false, retroBrainEffects = false;
     bool terminalPanels = false, circuitGraph = false, flightConsole = false, geneticsLab = false, spectr = false;
-    bool HasSignalConsole() const { return flightConsole || geneticsLab || spectr; }
+    bool phosphor = false;
+    bool HasSignalConsole() const { return flightConsole || geneticsLab || spectr || phosphor; }
     float neuronRadius = 8, connectionOpacity = .40f;
 };
 
@@ -55,6 +57,7 @@ inline const char* ThemeName(ThemeId id)
     case ThemeId::Retro: return "Ретрофутуризм";
     case ThemeId::Terminal: return "Терминал 1984";
     case ThemeId::Spectr: return "СПЕКТР-89";
+    case ThemeId::Phosphor: return "ФОСФОР-78";
     case ThemeId::Genesis: return "ГЕНЕЗИС-88";
     case ThemeId::Flight: return "БОРТ-86";
     default: return "Другая";
@@ -278,6 +281,7 @@ inline Theme MakeRasterTheme(ThemeId id)
     style.flightConsole = flight;
     style.geneticsLab = lab;
     style.spectr = id == ThemeId::Spectr;
+    style.phosphor = id == ThemeId::Phosphor;
     style.font = ThemeFont::Raster;
     style.terminalPanels = style.circuitGraph = true;
     style.straightConnections = lab;
@@ -305,13 +309,33 @@ inline Theme MakeRasterTheme(ThemeId id)
         ImVec4(1,.992f,.918f,1), ImVec4(.60f,.706f,1,1),
         ImVec4(.13f,.21f,.57f,1), ImVec4(.161f,.239f,.706f,1),
         ImVec4(.23f,.35f,.86f,1), ImVec4(.32f,.27f,.76f,1)};
+    const RasterColors phosphorColors{
+        ImVec4(.012f,.070f,.031f,1), ImVec4(.51f,1,.57f,1),
+        ImVec4(.73f,1,.74f,1), ImVec4(.21f,.62f,.29f,1),
+        ImVec4(.04f,.21f,.09f,1), ImVec4(.018f,.105f,.047f,1),
+        ImVec4(.055f,.29f,.117f,1), ImVec4(.09f,.39f,.16f,1)};
     const auto& [glass, beam, bright, line, faint, key, hover, pressed] =
-        style.spectr ? spectrColors : lab ? labColors : flight ? flightColors : terminalColors;
+        style.phosphor ? phosphorColors : style.spectr ? spectrColors : lab ? labColors : flight ? flightColors : terminalColors;
     auto& p = theme.palette;
     p.panel = p.brainCanvas = p.logBackground = glass;
     p.accent = beam;
     p.accentHovered = p.sectionTitle = bright;
-    if (style.spectr)
+    if (style.phosphor)
+    {
+        style.frameBorder = 0;
+        p.desktop = ImVec4(.004f,.035f,.016f,1);
+        p.muted = ImVec4(.35f,.78f,.43f,1);
+        p.accentActive = p.success = p.apples = p.positiveConnection = beam;
+        p.runKey = p.danger = p.confirmation = p.warning = p.diagnostic = p.predator = bright;
+        p.lowEnergy = p.organicFeeder = p.negativeConnection = p.muted;
+        p.organics = line;
+        p.mixedFeeder = ImVec4(.22f,.93f,.34f,1);
+        p.chartEvent = ImVec4(beam.x,beam.y,beam.z,.65f);
+        p.brainPulsePositive = p.brainPulseNegative = bright;
+        p.neuronTypes.fill(beam);
+        p.scanline = ImVec4(.2f,1,.3f,.024f);
+    }
+    else if (style.spectr)
     {
         p.desktop = ImVec4(.008f,.02f,.17f,1);
         p.faceplate = bright;
@@ -429,8 +453,10 @@ inline Theme MakeFlightTheme() { return MakeRasterTheme(ThemeId::Flight); }
 inline Theme MakeGenesisTheme() { return MakeRasterTheme(ThemeId::Genesis); }
 
 inline Theme MakeSpectrTheme() { return MakeRasterTheme(ThemeId::Spectr); }
+inline Theme MakePhosphorTheme() { return MakeRasterTheme(ThemeId::Phosphor); }
 inline Theme MakeBuiltinTheme(ThemeId id)
 {
+    if (id == ThemeId::Phosphor) return MakePhosphorTheme();
     if (id == ThemeId::Spectr) return MakeSpectrTheme();
     if (id == ThemeId::Genesis) return MakeGenesisTheme();
     if (id == ThemeId::Flight) return MakeFlightTheme();

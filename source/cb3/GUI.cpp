@@ -1313,6 +1313,8 @@ bool Main::Render()
 		++fpsCounter;
 	}
 
+	// Capture the phase used by HighlightSelection before advancing the field cursor.
+	nn_renderer.view.fieldCursorVisible = cursorShow;
 	SelectionShadowScreen();
 
 	//Draw GUI

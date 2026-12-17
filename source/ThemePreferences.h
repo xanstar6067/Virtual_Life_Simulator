@@ -18,6 +18,7 @@ inline const char* ThemePreferenceKey(ThemeId id)
     case ThemeId::Retro: return "theme=retro";
     case ThemeId::Terminal: return "theme=terminal1984";
     case ThemeId::Spectr: return "theme=spectr89";
+    case ThemeId::Phosphor: return "theme=phosphor78";
     case ThemeId::Genesis: return "theme=genesis88";
     case ThemeId::Flight: return "theme=bort86";
     default: return nullptr;
