@@ -131,3 +131,7 @@ eight `retro-effects-0.png` … `retro-effects-7.png` frames. It checks lamp on/
 states, paused motion, and disabling effects or switching to the normal theme.
 The existing real-bot editor checks still cover selection/context menus at wide
 and compact sizes in both modes. No simulation ticks are synthesized into worlds.
+
+### Язык интерфейса
+
+В обоих режимах `CheckLanguages` использует словари из каталога сборки, изолированный `language.ini` и реальный интерфейс. Проверяет выбор English через глобус, восстановление настройки, русский текст при отсутствии перевода, фильтрацию несовместимых форматов и возврат к русскому через More. Снимок сохраняется в `english.png` внутри каталога теста.

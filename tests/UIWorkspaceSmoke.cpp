@@ -1612,6 +1612,53 @@ struct InterfaceSmokeTest
         assert(false && "Inspector tab not found");
     }
 
+    static void CheckLanguages(Main& app, SDL_Surface* surface)
+    {
+        const auto directory = std::filesystem::absolute("../languages");
+        const auto preference = std::filesystem::absolute("language.ini");
+        std::ofstream(preference) << "unknown\n";
+        vlsui::InitializeLanguages(directory, preference);
+        auto& state = vlsui::Languages();
+        assert(state.current == 0);
+        size_t english = 0;
+        for (size_t i = 0; i < state.choices.size(); ++i)
+            if (state.choices[i].code == "en") english = i;
+        assert(english && state.choices[english].messages.size() > 600);
+        assert(!vlsui::detail::CompatibleTranslation("Шаг %u", "Step %s"));
+        assert(!vlsui::detail::CompatibleTranslation("Шаг", "Step %n"));
+        const auto field = app.field;
+        const auto tick = app.ticknum;
+        Frame(app, surface);
+        const auto header = ImGui::FindWindowByName("##WorkspaceHeader");
+        Click(app, surface, header->WorkRect.Max.x - 18, header->WorkRect.GetCenter().y);
+        Frame(app, surface);
+        auto choose = [&](size_t row) {
+            auto& stack = ImGui::GetCurrentContext()->OpenPopupStack;
+            assert(!stack.empty());
+            const auto popup = stack.back().Window;
+            assert(popup && popup->Active);
+            Click(app, surface, popup->WorkRect.GetCenter().x,
+                popup->WorkRect.Min.y + row * ImGui::GetTextLineHeightWithSpacing() + ImGui::GetTextLineHeight() * .5f);
+            Frame(app, surface);
+        };
+        choose(english);
+        assert(state.current == english && !state.saveFailed);
+        vlsui::InitializeLanguages(directory, preference);
+        assert(!strcmp(vlsui::Tr("Сохранения"), "Saves"));
+        assert(!strcmp(vlsui::Tr("Нет перевода"), "Нет перевода"));
+        SelectInspectorTab(app, surface, "More");
+        assert(IMG_SavePNG(surface, "english.png") == 0);
+        ImGuiWindow* content = nullptr;
+        for (auto* window : ImGui::GetCurrentContext()->Windows)
+            if (window->Active && strstr(window->Name, "WindowsInspectorContent")) content = window;
+        assert(content);
+        ImGui::ActivateItem(content->GetID("##Language"));
+        Frame(app, surface); Frame(app, surface);
+        choose(0);
+        assert(state.current == 0 && !state.saveFailed);
+        assert(app.field == field && app.ticknum == tick);
+    }
+
     static void ChooseTheme(Main& app, SDL_Surface* surface, vlsui::ThemeId id)
     {
         SelectInspectorTab(app, surface, "Ещё");
@@ -1803,6 +1850,7 @@ struct InterfaceSmokeTest
     static void Run(Main& app, SDL_Surface* surface)
     {
         CheckHistory();
+        CheckLanguages(app, surface);
         CheckThemes(app, surface);
         CheckRetroEffects(app, surface);
         CheckBuiltinThemes(app, surface, "wide");

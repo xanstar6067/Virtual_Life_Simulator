@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "UITheme.h"
 #include "SimulationMode.h"
@@ -40,7 +41,7 @@ bool DrawSaveRow(const File& file, bool selected, bool inTable)
         ImGui::TableSetColumnIndex(1);
         ImGui::TextUnformatted(file.fileSize.c_str());
         ImGui::TableSetColumnIndex(2);
-        ImGui::TextUnformatted(file.modeText.c_str());
+        ImGui::TextUnformatted(Tr(file.modeText.c_str()));
         ImGui::TableSetColumnIndex(3);
         ImGui::TextUnformatted(file.modifiedTimeText.c_str());
     }
@@ -85,7 +86,7 @@ struct SavedBotPicker
     template<class Files, class Accept, class Refresh>
     void Draw(const Files& files, SimulationMode mode, Accept accept, Refresh refresh)
     {
-        constexpr const char* title = "Выберите бота##SavedBotPicker";
+        const char* title = Tr("Выберите бота##SavedBotPicker");
         if (openRequested)
         {
             ImGui::OpenPopup(title);
@@ -98,9 +99,9 @@ struct SavedBotPicker
         bool open = true;
         if (!ImGui::BeginPopupModal(title, &open, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) return;
 
-        ImGui::TextWrapped("Выберите сохранённого бота для размещения в мире.");
-        ImGui::TextDisabled("Режим: %s", SimulationModeName(mode));
-        if (ImGui::Button("Обновить")) refresh();
+        ImGui::TextWrapped(Tr("Выберите сохранённого бота для размещения в мире."));
+        ImGui::TextDisabled(Tr("Режим: %s"), SimulationModeName(mode));
+        if (ImGui::Button(Tr("Обновить"))) refresh();
         bool hasBots = false, hasCandidate = false;
         ImGui::BeginChild("##SavedBotList", ImVec2(0, ImGui::GetContentRegionAvail().y - 115), true);
         for (const auto& file : files)
@@ -117,15 +118,15 @@ struct SavedBotPicker
             }
         }
         if (!hasBots)
-            ImGui::TextWrapped("Сохранённых ботов пока нет. Выберите бота в мире и сохраните его через «Сохранения».");
+            ImGui::TextWrapped(Tr("Сохранённых ботов пока нет. Выберите бота в мире и сохраните его через «Сохранения»."));
         ImGui::EndChild();
         if (error.empty())
-            ImGui::TextWrapped("После выбора нажмите на пустую клетку. Можно разместить несколько копий.");
+            ImGui::TextWrapped(Tr("После выбора нажмите на пустую клетку. Можно разместить несколько копий."));
         else
             ImGui::TextWrapped("%s", error.c_str());
 
         ImGui::BeginDisabled(!hasCandidate);
-        if (ColoredButton("Размещать", ImVec2(150, 34), Accent()))
+        if (ColoredButton(Tr("Размещать"), ImVec2(150, 34), Accent()))
         {
             if (accept(candidatePath))
             {
@@ -134,11 +135,11 @@ struct SavedBotPicker
                 ImGui::CloseCurrentPopup();
             }
             else
-                error = "Не удалось загрузить бота. Выберите другой файл или обновите список.";
+                error = Tr("Не удалось загрузить бота. Выберите другой файл или обновите список.");
         }
         ImGui::EndDisabled();
         ImGui::SameLine();
-        if (ImGui::Button("Отмена", ImVec2(110, 34)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+        if (ImGui::Button(Tr("Отмена"), ImVec2(110, 34)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
             ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
     }

@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "ThemePreferences.h"
 #include "TerminalFont.h"
@@ -140,7 +141,7 @@ inline void DrawFlightPlate(float left, float right, float middle, bool onTitle 
         const float y = middle - 7 + 5*i;
         draw->AddRectFilled(ImVec2(left+5,y), ImVec2(right-100,y+4), ImGui::GetColorU32(p.stripes[i]));
     }
-    draw->AddText(ImVec2(right-93, middle-7), ink, "БОРТ-86");
+    draw->AddText(ImVec2(right-93, middle-7), ink, Tr("БОРТ-86"));
     for (float x = right-36; x < right-6; x += 6)
         draw->AddRectFilled(ImVec2(x,middle-7), ImVec2(x+3,middle+7), ink);
 }
@@ -158,7 +159,7 @@ inline void DrawSpectrPlate(float x, float end, float y)
             ImGui::GetColorU32(stripe));
         x += 9;
     }
-    draw->AddText(ImVec2(x+8,y-7),ink,"СПЕКТР-89");
+    draw->AddText(ImVec2(x+8,y-7),ink,Tr("СПЕКТР-89"));
     if (end-x > 90)
         for (int dy = -6; dy <= 6; dy += 3)
             draw->AddRectFilled(ImVec2(x+80,y+dy),ImVec2(end-5,y+dy+1),ink);
@@ -233,10 +234,36 @@ inline void SectionTitle(const char* title, const char* hint = nullptr)
 	ImGui::Separator();
 }
 
+inline void DrawLanguageChoices()
+{
+    auto& state = Languages();
+    for (size_t i = 0; i < state.choices.size(); ++i)
+    {
+        ImGui::PushID(state.choices[i].code.c_str());
+        if (ImGui::Selectable(state.choices[i].name.c_str(), state.current == i))
+            state.pending = i;
+        if (state.current == i) ImGui::SetItemDefaultFocus();
+        ImGui::PopID();
+    }
+}
+
+inline void DrawLanguageMenu()
+{
+    const auto& state = Languages();
+    SectionTitle(Tr("Язык"));
+    ImGui::SetNextItemWidth(-1.0f);
+    if (ImGui::BeginCombo("##Language", state.choices[state.current].name.c_str()))
+    {
+        DrawLanguageChoices();
+        ImGui::EndCombo();
+    }
+    if (state.saveFailed) ImGui::TextWrapped("%s", Tr("Не удалось сохранить язык."));
+}
+
 inline void DrawThemeMenu()
 {
-    SectionTitle("Оформление");
-    ImGui::TextUnformatted("Тема");
+    SectionTitle(Tr("Оформление"));
+    ImGui::TextUnformatted(Tr("Тема"));
     ImGui::SetNextItemWidth(-1.0f);
     if (ImGui::BeginCombo("##Theme", ThemeName(GetTheme().id)))
     {
@@ -258,7 +285,7 @@ inline void DrawThemeMenu()
         ImGui::EndCombo();
     }
     if (ThemePreferenceSaveFailed())
-        ImGui::TextWrapped("Не удалось сохранить тему. При следующем запуске выбор может не восстановиться.");
+        ImGui::TextWrapped(Tr("Не удалось сохранить тему. При следующем запуске выбор может не восстановиться."));
 }
 
 inline void DrawSpectrKey(bool selected)
@@ -459,7 +486,7 @@ inline void DrawStatus(bool running)
 	else drawList->AddCircleFilled(ImVec2(cursor.x + radius, middle), radius, ImGui::ColorConvertFloat4ToU32(color));
 	ImGui::Dummy(ImVec2(radius * 2.0f + 7.0f, 1.0f));
 	ImGui::SameLine(0.0f, 0.0f);
-	ImGui::TextColored(color, "%s", running ? "Симуляция идет" : "Пауза");
+	ImGui::TextColored(color, "%s", running ? Tr("Симуляция идет") : Tr("Пауза"));
 }
 
 inline void BeginWorkspaceWindow(const char* name, const Rect& rect)
@@ -482,30 +509,32 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
 	HeaderActions actions;
 	BeginWorkspaceWindow("##WorkspaceHeader", layout.header);
 	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, (36.0f - ImGui::GetFontSize()) * 0.5f));
-	actions.seed = ModeButton("Заселить мир", needsPopulation, ImVec2(layout.compact ? 125.0f : 155.0f, 36.0f));
-	ItemTooltip("F1 · Добавить стартовую группу случайных ботов к текущему миру");
+	actions.seed = ModeButton(Tr("Заселить мир"), needsPopulation, ImVec2(layout.compact ? 125.0f : 155.0f, 36.0f));
+	ItemTooltip(Tr("F1 · Добавить стартовую группу случайных ботов к текущему миру"));
 	ImGui::SameLine();
 	const ImVec2 runSize(layout.compact ? 98.0f : 108.0f, 36.0f);
-	actions.pause = GetTheme().style.HasSignalConsole() ? ColoredButton(running ? "ПАУЗА" : "ПУСК", runSize, Palette().runKey)
-		: ModeButton(running ? "Пауза" : "Запустить", !needsPopulation, runSize);
-	ItemTooltip("Space / Pause · запуск и остановка симуляции");
+	actions.pause = GetTheme().style.HasSignalConsole() ? ColoredButton(running ? Tr("ПАУЗА") : Tr("ПУСК"), runSize, Palette().runKey)
+		: ModeButton(running ? Tr("Пауза") : Tr("Запустить"), !needsPopulation, runSize);
+	ItemTooltip(Tr("Space / Pause · запуск и остановка симуляции"));
 	ImGui::SameLine();
 	ImGui::BeginDisabled(running);
-	actions.step = PanelButton("Один шаг", ImVec2(layout.compact ? 90.0f : 100.0f, 36.0f));
+	actions.step = PanelButton(Tr("Один шаг"), ImVec2(layout.compact ? 90.0f : 100.0f, 36.0f));
 	ImGui::EndDisabled();
-	ItemTooltip("Num + · шаг симуляции на паузе");
+	ItemTooltip(Tr("Num + · шаг симуляции на паузе"));
 	ImGui::SameLine();
-	const float savesWidth = layout.compact ? 115.0f : 180.0f;
+	const float globeWidth = 36.0f;
+	const float buttonWidth = layout.compact ? 115.0f : 145.0f;
+	const float savesWidth = buttonWidth + ImGui::GetStyle().ItemSpacing.x + globeWidth;
 	if (!layout.compact)
 	{
 		ImGui::AlignTextToFramePadding();
-		ImGui::TextUnformatted("Скорость");
+		ImGui::TextUnformatted(Tr("Скорость"));
 		ImGui::SameLine();
 	}
 	const float remaining = ImGui::GetContentRegionAvail().x - savesWidth - ImGui::GetStyle().ItemSpacing.x;
 	ImGui::SetNextItemWidth((std::min)(240.0f, remaining));
-	ImGui::SliderInt("##HeaderTPS", &tpsLimit, 0, maxTPS, "%d тиков/с");
-	ItemTooltip("Лимит скорости симуляции. 0 — без ограничения. Ctrl + щелчок — ввести точное значение. Фактическая скорость показана внизу (TPS).");
+	ImGui::SliderInt("##HeaderTPS", &tpsLimit, 0, maxTPS, Tr("%d тиков/с"));
+	ItemTooltip(Tr("Лимит скорости симуляции. 0 — без ограничения. Ctrl + щелчок — ввести точное значение. Фактическая скорость показана внизу (TPS)."));
 	ImGui::SameLine();
 	if (GetTheme().style.flightConsole)
 		DrawFlightPlate(ImGui::GetCursorScreenPos().x, ImGui::GetWindowPos().x + ImGui::GetWindowSize().x -
@@ -517,7 +546,7 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
     {
         const auto pos = ImGui::GetCursorScreenPos();
         const float end = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x - savesWidth - 8;
-        const char* name = "VLS / ФОСФОР-78";
+        const char* name = Tr("VLS / ФОСФОР-78");
         const float width = ImGui::CalcTextSize(name).x;
         if (end-pos.x > width+12)
             ImGui::GetWindowDrawList()->AddText(ImVec2((pos.x+end-width)*.5f,pos.y+11),ImGui::GetColorU32(Accent()),name);
@@ -526,14 +555,33 @@ inline HeaderActions DrawWorkspaceHeader(const WorkspaceLayout& layout,
     {
         const auto pos = ImGui::GetCursorScreenPos();
         const float end = ImGui::GetWindowPos().x + ImGui::GetWindowSize().x - ImGui::GetStyle().WindowPadding.x - savesWidth - 8;
-        const float label = ImGui::CalcTextSize("ГЕНЕЗИС-88").x;
+        const float label = ImGui::CalcTextSize(Tr("ГЕНЕЗИС-88")).x;
         if (end - pos.x > label + 8)
-            ImGui::GetWindowDrawList()->AddText(ImVec2(pos.x,pos.y+11),ImGui::GetColorU32(Accent()),"ГЕНЕЗИС-88");
+            ImGui::GetWindowDrawList()->AddText(ImVec2(pos.x,pos.y+11),ImGui::GetColorU32(Accent()),Tr("ГЕНЕЗИС-88"));
         DrawHelix(pos.x + label + 12, end, pos.y + 18, 13, tick);
     }
 	ImGui::SetCursorPosX(ImGui::GetWindowSize().x - ImGui::GetStyle().WindowPadding.x - savesWidth);
-	actions.saves = PanelButton("Сохранения", ImVec2(savesWidth, 36.0f));
-	ItemTooltip("Z · сохранение и загрузка миров и отдельных ботов");
+	actions.saves = PanelButton(Tr("Сохранения"), ImVec2(buttonWidth, 36.0f));
+	ItemTooltip(Tr("Z · сохранение и загрузка миров и отдельных ботов"));
+	ImGui::SameLine();
+	if (PanelButton("##LanguageButton", ImVec2(globeWidth, 36.0f)))
+		ImGui::OpenPopup("##Languages");
+	const auto pos = ImGui::GetItemRectMin();
+	const ImVec2 center(pos.x + globeWidth / 2, pos.y + 18);
+	auto* draw = ImGui::GetWindowDrawList();
+	const auto color = ImGui::GetColorU32(ImGuiCol_Text);
+	draw->AddCircle(center, 10, color, 24, 1.5f);
+	draw->AddBezierCubic({center.x, center.y - 10}, {center.x - 6, center.y - 7},
+		{center.x - 6, center.y + 7}, {center.x, center.y + 10}, color, 1.5f);
+	draw->AddBezierCubic({center.x, center.y - 10}, {center.x + 6, center.y - 7},
+		{center.x + 6, center.y + 7}, {center.x, center.y + 10}, color, 1.5f);
+	draw->AddLine({center.x - 10, center.y}, {center.x + 10, center.y}, color, 1.5f);
+	ItemTooltip(Tr("Язык"));
+	if (ImGui::BeginPopup("##Languages"))
+	{
+		DrawLanguageChoices();
+		ImGui::EndPopup();
+	}
 	ImGui::PopStyleVar();
 	ImGui::End();
 	return actions;
@@ -543,14 +591,14 @@ inline int DrawWorkspaceTools(const WorkspaceLayout& layout, int tool, int& brus
     const char* spawnBotName, bool& chooseBot)
 {
 	BeginWorkspaceWindow("##WorkspaceTools", layout.tools);
-	ImGui::TextDisabled("МЫШЬ");
-	const char* names[] = {"Выбор", "Удалить", "Камень", "Из файла", "Мутация"};
+	ImGui::TextDisabled(Tr("МЫШЬ"));
+	const char* names[] = {Tr("Выбор"), Tr("Удалить"), Tr("Камень"), Tr("Из файла"), Tr("Мутация")};
 	const char* hints[] = {
-		"Нажмите на бота, чтобы изучить его",
-		"Удалять объекты в области кисти",
-		"Размещать камни в области кисти",
-		"Выбрать сохранённого бота и размещать его копии в мире",
-		"Мутировать ботов в области кисти"
+		Tr("Нажмите на бота, чтобы изучить его"),
+		Tr("Удалять объекты в области кисти"),
+		Tr("Размещать камни в области кисти"),
+		Tr("Выбрать сохранённого бота и размещать его копии в мире"),
+		Tr("Мутировать ботов в области кисти")
 	};
 	const int order[] = {0, 2, 3, 4, 1};
 	for (int value : order)
@@ -568,15 +616,15 @@ inline int DrawWorkspaceTools(const WorkspaceLayout& layout, int tool, int& brus
 	ImGui::Separator();
 	if (tool == 3)
 	{
-		ImGui::TextDisabled("Бот:");
-		ImGui::TextWrapped("%s", *spawnBotName ? spawnBotName : "Не выбран");
-		if (ImGui::Button(*spawnBotName ? "Сменить…" : "Выбрать…", ImVec2(-1.0f, 30)))
+		ImGui::TextDisabled(Tr("Бот:"));
+		ImGui::TextWrapped("%s", *spawnBotName ? spawnBotName : Tr("Не выбран"));
+		if (ImGui::Button(*spawnBotName ? Tr("Сменить…") : Tr("Выбрать…"), ImVec2(-1.0f, 30)))
 			chooseBot = true;
-		ImGui::TextWrapped("Нажмите на пустую клетку, чтобы добавить бота.");
+		ImGui::TextWrapped(Tr("Нажмите на пустую клетку, чтобы добавить бота."));
 	}
 	else
 	{
-		ImGui::TextWrapped("Радиус кисти");
+		ImGui::TextWrapped(Tr("Радиус кисти"));
 		ImGui::SetNextItemWidth(-1.0f);
 		ImGui::SliderInt("##ToolBrush", &brush, minimumBrush, 50, "%d");
 		ImGui::TextWrapped("%s", hints[tool]);
@@ -592,14 +640,14 @@ inline bool DrawEmptyWorld(const Rect& world)
 	Rect card = {world.x + (world.w - (int)width) / 2, world.y + (world.h - (int)height) / 2,
 		(int)width, (int)height};
 	BeginWorkspaceWindow("##FirstPopulation", card);
-	ImGui::TextWrapped(world.w < 300 ? "Мир пока пуст" : "Всё начинается с первой популяции");
+	ImGui::TextWrapped(world.w < 300 ? Tr("Мир пока пуст") : Tr("Всё начинается с первой популяции"));
 	ImGui::Spacing();
-	ImGui::TextWrapped(world.w < 300 ? "Создайте первую популяцию." : "Заселите мир случайными ботами, затем запустите симуляцию.");
+	ImGui::TextWrapped(world.w < 300 ? Tr("Создайте первую популяцию.") : Tr("Заселите мир случайными ботами, затем запустите симуляцию."));
 	ImGui::Spacing();
-	const bool seed = ColoredButton("Заселить мир", ImVec2(-1.0f, 36.0f), Accent());
-	ItemTooltip("F1 · существующие объекты и параметры мира сохраняются");
+	const bool seed = ColoredButton(Tr("Заселить мир"), ImVec2(-1.0f, 36.0f), Accent());
+	ItemTooltip(Tr("F1 · существующие объекты и параметры мира сохраняются"));
 	if (height >= 220.0f)
-		ImGui::TextWrapped("Или откройте мир через «Сохранения».");
+		ImGui::TextWrapped(Tr("Или откройте мир через «Сохранения»."));
 	ImGui::End();
 	return seed;
 }
@@ -614,8 +662,8 @@ inline void DrawPopulationPreview(const float* values, int count, const ImVec2& 
 	}
 	else
 	{
-		ImGui::TextDisabled("Ожидание данных");
-		ItemTooltip("История популяции обновляется во время симуляции");
+		ImGui::TextDisabled(Tr("Ожидание данных"));
+		ItemTooltip(Tr("История популяции обновляется во время симуляции"));
 	}
 }
 
@@ -635,17 +683,17 @@ inline void DrawFeedingTitle(int photosynthesis, int predation, int organics)
 {
 	const auto type = ClassifyFeeding(photosynthesis, predation, organics);
 	ImGui::TextColored(FeedingColor(type), "%s", FeedingTypeName(type));
-	ItemTooltip("Тип питания по учтённым источникам энергии. Нужны данные минимум о 20 единицах; "
+	ItemTooltip(Tr("Тип питания по учтённым источникам энергии. Нужны данные минимум о 20 единицах; "
 		"один источник должен давать не менее 2/3, иначе питание смешанное. Тип может меняться. "
-		"Яблоки и мёртвая органика учитываются вместе.");
+		"Яблоки и мёртвая органика учитываются вместе."));
 }
 
 inline void DrawFeedingSources(int photosynthesis, int predation, int organics)
 {
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 3.0f));
-	ImGui::TextDisabled("Фотосинтез: %i", photosynthesis);
-	ImGui::TextDisabled("Охота: %i", predation);
-	ImGui::TextDisabled("Органика и яблоки: %i", organics);
+	ImGui::TextDisabled(Tr("Фотосинтез: %i"), photosynthesis);
+	ImGui::TextDisabled(Tr("Охота: %i"), predation);
+	ImGui::TextDisabled(Tr("Органика и яблоки: %i"), organics);
 	ImGui::PopStyleVar();
 }
 
@@ -655,7 +703,7 @@ inline float DisplayModesWidth()
 {
 	float width = ImGui::GetStyle().ItemSpacing.x * 3.0f;
 	for (const char* name : DisplayModeNames)
-		width += ImGui::CalcTextSize(name).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+		width += ImGui::CalcTextSize(Tr(name)).x + ImGui::GetStyle().FramePadding.x * 2.0f;
 	return width;
 }
 
@@ -663,39 +711,39 @@ inline void DrawDisplayModes(int& renderMode, bool compact)
 {
 	ImGui::PushID("WorldDisplay");
 	if (compact) ImGui::AlignTextToFramePadding();
-	ImGui::TextDisabled("Режим просмотра");
+	ImGui::TextDisabled(Tr("Режим просмотра"));
 	if (compact) ImGui::SameLine();
 	const char* hints[] = {
-		"Num 1 · Собственные цвета ботов и родственных линий",
-		"Num 2 · Источники питания: красный — охота, зелёный — фотосинтез, синий — органика и яблоки",
-		"Num 3 · Карта запаса энергии: от жёлтого (мало) к красному (много)",
-		"Num 4 · Скрыть поле для ускорения расчёта; интерфейс продолжает работать"
+		Tr("Num 1 · Собственные цвета ботов и родственных линий"),
+		Tr("Num 2 · Источники питания: красный — охота, зелёный — фотосинтез, синий — органика и яблоки"),
+		Tr("Num 3 · Карта запаса энергии: от жёлтого (мало) к красному (много)"),
+		Tr("Num 4 · Скрыть поле для ускорения расчёта; интерфейс продолжает работать")
 	};
 	for (int i = 0; i < 4; ++i)
 	{
 		if (i) ImGui::SameLine();
-		if (ModeButton(DisplayModeNames[i], renderMode == i, ImVec2(0.0f, 30.0f))) renderMode = i;
+		if (ModeButton(Tr(DisplayModeNames[i]), renderMode == i, ImVec2(0.0f, 30.0f))) renderMode = i;
 		ItemTooltip(hints[i]);
 	}
 	if (!compact)
 	{
 		if (renderMode == 1)
 		{
-			ImGui::TextColored(FeedingColor(FeedingType::Predator), "Охота");
+			ImGui::TextColored(FeedingColor(FeedingType::Predator), Tr("Охота"));
 			ImGui::SameLine();
-			ImGui::TextColored(Success(), "Фотосинтез");
+			ImGui::TextColored(Success(), Tr("Фотосинтез"));
 			ImGui::SameLine();
-			ImGui::TextColored(FeedingColor(FeedingType::Organic), "Органика");
+			ImGui::TextColored(FeedingColor(FeedingType::Organic), Tr("Органика"));
 		}
 		else if (renderMode == 2)
 		{
-			ImGui::TextColored(Palette().lowEnergy, "Мало энергии");
+			ImGui::TextColored(Palette().lowEnergy, Tr("Мало энергии"));
 			ImGui::SameLine();
 			ImGui::TextDisabled("→");
 			ImGui::SameLine();
-			ImGui::TextColored(FeedingColor(FeedingType::Predator), "Много энергии");
+			ImGui::TextColored(FeedingColor(FeedingType::Predator), Tr("Много энергии"));
 		}
-		else ImGui::TextDisabled("%s", renderMode == 0 ? "Цвета родственных линий" : "Поле скрыто · интерфейс доступен");
+		else ImGui::TextDisabled("%s", renderMode == 0 ? Tr("Цвета родственных линий") : Tr("Поле скрыто · интерфейс доступен"));
 	}
 	ImGui::PopID();
 }
@@ -717,10 +765,10 @@ inline void DrawWorkspaceFooter(const WorkspaceLayout& layout, const char* simul
 		ImGui::TableSetupColumn("##Population", ImGuiTableColumnFlags_WidthStretch);
 		ImGui::TableNextRow();
 		ImGui::TableSetColumnIndex(0);
-		ImGui::Text("Боты: %u", bots);
+		ImGui::Text(Tr("Боты: %u"), bots);
 		ImGui::SameLine(140.0f);
-		ImGui::Text("Шаг: %u", tick);
-		ImGui::TextDisabled("Объекты: %u", objects);
+		ImGui::Text(Tr("Шаг: %u"), tick);
+		ImGui::TextDisabled(Tr("Объекты: %u"), objects);
 		ImGui::SameLine(140.0f);
 		ImGui::TextDisabled("%u TPS / %u FPS", tps, fps);
 		DrawStatus(running);

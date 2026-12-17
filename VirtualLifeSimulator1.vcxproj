@@ -113,6 +113,7 @@
     <ClInclude Include="source\UITheme.h" />
     <ClInclude Include="source\Theme.h" />
     <ClInclude Include="source\TerminalFont.h" />
+    <ClInclude Include="source\Language.h" />
     <ClInclude Include="source\ThemePreferences.h" />
     <ClInclude Include="source\ActionFeedback.h" />
     <ClInclude Include="source\SavedBotPicker.h" />
@@ -314,6 +315,15 @@ if exist "$(SDL2ImageLibDir)libwebp-7.dll" (copy /Y "$(SDL2ImageLibDir)libwebp-7
 if exist "$(SDL2ImageLibDir)zlib1.dll" (copy /Y "$(SDL2ImageLibDir)zlib1.dll" "$(TargetDir)") else if exist "$(ProjectDir)zlib1.dll" copy /Y "$(ProjectDir)zlib1.dll" "$(TargetDir)"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="languages\*.lang" />
+  </ItemGroup>
+  <Target Name="CopyLanguages" AfterTargets="Build">
+    <ItemGroup>
+      <Dictionary Include="$(ProjectDir)languages\*.lang" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Dictionary)" DestinationFolder="$(TargetDir)languages" SkipUnchangedFiles="true" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

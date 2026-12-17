@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "UITheme.h"
 #include <algorithm>
@@ -192,7 +193,7 @@ struct SignalScope
                     ImVec2(x+(std::max)(1.f,dx-1),bottom),ImGui::GetColorU32(Accent()));
             }
             ImGui::Dummy(ImVec2(w,h));
-            ItemTooltip("Модуль сигнала за 40 наблюдений. Полная высота соответствует единице.");
+            ItemTooltip(Tr("Модуль сигнала за 40 наблюдений. Полная высота соответствует единице."));
             return;
         }
         const auto grid = ImGui::GetColorU32(ImGuiCol_TableBorderLight);
@@ -204,8 +205,8 @@ struct SignalScope
         if (GetTheme().style.spectr)
         {
             if (ImGui::InvisibleButton("##SignalMode", ImVec2(w,h))) histogram = !histogram;
-            ItemTooltip(histogram ? "Модуль сигнала за 40 наблюдений. Щелчок — осциллограф."
-                : "Сигнал со знаком. Ноль по центру. Щелчок — столбцы.");
+            ItemTooltip(histogram ? Tr("Модуль сигнала за 40 наблюдений. Щелчок — осциллограф.")
+                : Tr("Сигнал со знаком. Ноль по центру. Щелчок — столбцы."));
             if (histogram)
             {
                 const float dx = (w-4)/samples.size(), dy = (h-4)/10;
@@ -241,7 +242,7 @@ struct SignalScope
         }
         if (GetTheme().style.spectr) return;
         ImGui::Dummy(ImVec2(w,h));
-        ItemTooltip("Последние 40 наблюдаемых значений. Ноль по центру. Масштаб подстраивается под амплитуду.");
+        ItemTooltip(Tr("Последние 40 наблюдаемых значений. Ноль по центру. Масштаб подстраивается под амплитуду."));
     }
 };
 
@@ -550,25 +551,25 @@ struct NeuralGraphView
             if (phosphor)
             {
                 if (columnStep < 10) continue;
-                snprintf(label,sizeof(label),columnStep >= 48 ? "СЛОЙ %c" : "%c",'A'+layer);
+                snprintf(label,sizeof(label),columnStep >= 48 ? Tr("СЛОЙ %c") : "%c",'A'+layer);
             }
             else if (console)
             {
-                if (columnStep >= 48 && layer == 0) snprintf(label,sizeof(label),"ВХОДЫ");
-                else if (columnStep >= 48 && layer == (int)counts.size()-1) snprintf(label,sizeof(label),"ВЫХОДЫ");
+                if (columnStep >= 48 && layer == 0) snprintf(label,sizeof(label),Tr("ВХОДЫ"));
+                else if (columnStep >= 48 && layer == (int)counts.size()-1) snprintf(label,sizeof(label),Tr("ВЫХОДЫ"));
                 else if (columnStep >= 19) snprintf(label,sizeof(label),"%02d",layer+1);
                 else continue;
             }
 			else if (layer == 0)
-				snprintf(label, sizeof(label), "Входы");
+				snprintf(label, sizeof(label), Tr("Входы"));
 			else if (layer == (int)counts.size() - 1)
-				snprintf(label, sizeof(label), "Действия");
+				snprintf(label, sizeof(label), Tr("Действия"));
 			else if (columnStep < 31.5f)
 				continue;
 			else if (columnStep < 58.5f)
 				snprintf(label, sizeof(label), "%d", layer + 1);
 			else
-				snprintf(label, sizeof(label), "Слой %d", layer + 1);
+				snprintf(label, sizeof(label), Tr("Слой %d"), layer + 1);
 			const ImVec2 position = NeuronPosition(layer, 0);
 			const float top = center.y + pan.y - (maxRows - 1) * 22.0f * scale - (circuit ? radius + (console ? 22 : 19) : 30);
             ImVec4 text = Muted();
@@ -661,7 +662,7 @@ struct NeuralGraphView
                 }
                 if (radius >= (meter ? 9 : 8))
                 {
-                    static const char* symbols[] = {"+", "В", "Д", "?", "Р", "М"};
+                    const char* symbols[] = {"+", Tr("В"), Tr("Д"), "?", Tr("Р"), Tr("М")};
                     const char* symbol = symbols[std::clamp(node.type, 0, 5)];
                     const auto size = ImGui::CalcTextSize(symbol);
                     draw->AddText(ImVec2(p.x-size.x*.5f, p.y-size.y*.5f-(meter ? 2 : 0)), inverted ? paper : color, symbol);
@@ -700,13 +701,14 @@ struct NeuralGraphView
 		}
 		draw->PopClipRect();
         const bool indicator = HasRetroEffects() && liveBrain;
-        char tickLabel[32] = "ТАКТ";
+        char tickLabel[32];
+        snprintf(tickLabel, sizeof(tickLabel), "%s", Tr("ТАКТ"));
         if (indicator && circuit && available.x > 355)
-            snprintf(tickLabel, sizeof(tickLabel), "ТАКТ %06u", simulationTick);
+            snprintf(tickLabel, sizeof(tickLabel), Tr("ТАКТ %06u"), simulationTick);
         const float indicatorWidth = indicator ? ImGui::CalcTextSize(tickLabel).x + 24 : 0.0f;
         draw->PushClipRect(canvasMin, ImVec2((std::max)(canvasMin.x, canvasMax.x-indicatorWidth), canvasMax.y), true);
         draw->AddText(ImVec2(canvasMin.x+2, canvasMin.y+2), ImGui::ColorConvertFloat4ToU32(Muted()),
-            IsConnecting() ? "ЛКМ по подсвеченной цели · Esc / ПКМ — отмена" : "ПКМ — меню нейрона или связи");
+            IsConnecting() ? Tr("ЛКМ по подсвеченной цели · Esc / ПКМ — отмена") : Tr("ПКМ — меню нейрона или связи"));
         draw->PopClipRect();
         if (indicator)
         {
@@ -720,22 +722,22 @@ struct NeuralGraphView
 		if (hoveredNeuron)
 		{
 			ImGui::BeginTooltip();
-			ImGui::Text("Слой %d · нейрон %d", hoveredNeuron->layer + 1, hoveredNeuron->index + 1);
+			ImGui::Text(Tr("Слой %d · нейрон %d"), hoveredNeuron->layer + 1, hoveredNeuron->index + 1);
 			ImGui::TextUnformatted(hoveredNeuron->typeName);
 			if (hoveredNeuron->caption && *hoveredNeuron->caption)
 				ImGui::TextUnformatted(hoveredNeuron->caption);
-			ImGui::Text("Значение: %.3f", hoveredNeuron->value);
+			ImGui::Text(Tr("Значение: %.3f"), hoveredNeuron->value);
 			if (IsConnecting())
-				ImGui::TextUnformatted(CanLinkTo(hoveredNeuron->layer, hoveredNeuron->index) ? "ЛКМ — выбрать цель" :
-					"Недоступная цель: нужен следующий слой и новая связь.");
+				ImGui::TextUnformatted(CanLinkTo(hoveredNeuron->layer, hoveredNeuron->index) ? Tr("ЛКМ — выбрать цель") :
+					Tr("Недоступная цель: нужен следующий слой и новая связь."));
 			ImGui::EndTooltip();
 		}
 		else if (hoveredConnection)
 		{
 			ImGui::BeginTooltip();
-			ImGui::Text("%d:%d → %d:%d · вес %+.3f", hoveredConnection->layer+1, hoveredConnection->index+1,
+			ImGui::Text(Tr("%d:%d → %d:%d · вес %+.3f"), hoveredConnection->layer+1, hoveredConnection->index+1,
 				hoveredConnection->destinationLayer+1, hoveredConnection->destinationIndex+1, hoveredConnection->weight);
-			ImGui::TextUnformatted("ПКМ — изменить вес или удалить связь");
+			ImGui::TextUnformatted(Tr("ПКМ — изменить вес или удалить связь"));
 			ImGui::EndTooltip();
 		}
 		ImGui::EndChild();

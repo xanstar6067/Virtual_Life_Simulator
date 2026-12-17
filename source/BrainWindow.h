@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "NeuralGraphView.h"
 #include <string_view>
@@ -20,11 +21,11 @@ inline BrainAction PhosphorPrompt(NeuralGraphView& view, const std::vector<int>&
         return 0;
     };
     const bool submit = ImGui::InputTextWithHint("##PhosphorCommand",
-        view.commandError ? "ОШИБКА / ПРОВЕРЬТЕ КОМАНДУ" : "   B2 / СВЯЗИ / ПУСК / ПАУЗА / ШАГ",
+        view.commandError ? Tr("ОШИБКА / ПРОВЕРЬТЕ КОМАНДУ") : Tr("   B2 / СВЯЗИ / ПУСК / ПАУЗА / ШАГ"),
         view.command, sizeof(view.command), ImGuiInputTextFlags_EnterReturnsTrue |
         ImGuiInputTextFlags_CharsUppercase | ImGuiInputTextFlags_CharsNoBlank |
         ImGuiInputTextFlags_CallbackCharFilter, uppercase);
-    ItemTooltip("Введите адрес нейрона латиницей или команду и нажмите Enter. Шаг доступен на паузе в текущем мозге.");
+    ItemTooltip(Tr("Введите адрес нейрона латиницей или команду и нажмите Enter. Шаг доступен на паузе в текущем мозге."));
     if (!ImGui::IsItemActive() && !view.command[0] && !view.commandError &&
         (!view.effectsEnabled || int(ImGui::GetTime()*2)%2 == 0))
     {
@@ -37,13 +38,13 @@ inline BrainAction PhosphorPrompt(NeuralGraphView& view, const std::vector<int>&
     const std::string_view input(view.command);
     BrainAction result = BrainAction::None;
     view.commandError = false;
-    if (input == "СВЯЗИ")
+    if (input == Tr("СВЯЗИ"))
         view.selectedConnectionsOnly = !view.selectedConnectionsOnly;
-    else if (current && (input == "ПУСК" || input == "ПАУЗА"))
+    else if (current && (input == Tr("ПУСК") || input == Tr("ПАУЗА")))
     {
-        if (running != (input == "ПУСК")) result = BrainAction::ToggleRun;
+        if (running != (input == Tr("ПУСК"))) result = BrainAction::ToggleRun;
     }
-    else if (current && !running && input == "ШАГ")
+    else if (current && !running && input == Tr("ШАГ"))
         result = BrainAction::Step;
     else if (input.size() == 2 && input[0] >= 'A' && input[0]-'A' < int(counts.size())
         && input[1] >= '1' && input[1]-'1' < counts[input[0]-'A'])
@@ -62,24 +63,24 @@ inline BrainAction SignalControls(int& version, bool& filter, bool running)
     const float gap = ImGui::GetStyle().ItemSpacing.x;
     const float unit = (ImGui::GetContentRegionAvail().x - gap*4) / 5;
     const ImVec2 size(unit,36);
-    if (ModeButton("ТЕКУЩИЙ", version == 0, size)) version = 0;
-    ItemTooltip("Текущий мозг управляет этим ботом.");
+    if (ModeButton(Tr("ТЕКУЩИЙ"), version == 0, size)) version = 0;
+    ItemTooltip(Tr("Текущий мозг управляет этим ботом."));
     ImGui::SameLine();
-    if (ModeButton("НАЧАЛЬНЫЙ", version == 1, size)) version = 1;
-    ItemTooltip("Начальный мозг наследуют будущие потомки.");
+    if (ModeButton(Tr("НАЧАЛЬНЫЙ"), version == 1, size)) version = 1;
+    ItemTooltip(Tr("Начальный мозг наследуют будущие потомки."));
     ImGui::SameLine();
-    if (ModeButton("СВЯЗИ УЗЛА", filter, size)) filter = !filter;
-    ItemTooltip("Показать только связи выбранного нейрона.");
+    if (ModeButton(Tr("СВЯЗИ УЗЛА"), filter, size)) filter = !filter;
+    ItemTooltip(Tr("Показать только связи выбранного нейрона."));
     ImGui::SameLine();
     ImGui::BeginDisabled(version != 0 || running);
-    const bool step = GetTheme().style.spectr ? ColoredButton("ШАГ", size, Palette().faceplate) : PanelButton("ШАГ", size);
+    const bool step = GetTheme().style.spectr ? ColoredButton(Tr("ШАГ"), size, Palette().faceplate) : PanelButton(Tr("ШАГ"), size);
     ImGui::EndDisabled();
-    ItemTooltip("Один шаг всей симуляции.");
+    ItemTooltip(Tr("Один шаг всей симуляции."));
     ImGui::SameLine();
     ImGui::BeginDisabled(version != 0);
-    const bool pause = ColoredButton(running ? "ПАУЗА" : "ПУСК", ImVec2(-1,36), Palette().runKey);
+    const bool pause = ColoredButton(running ? Tr("ПАУЗА") : Tr("ПУСК"), ImVec2(-1,36), Palette().runKey);
     ImGui::EndDisabled();
-    ItemTooltip("Запуск и остановка всей симуляции.");
+    ItemTooltip(Tr("Запуск и остановка всей симуляции."));
     return step ? BrainAction::Step : pause ? BrainAction::ToggleRun : BrainAction::None;
 }
 
@@ -105,7 +106,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	const bool circuit = GetTheme().style.circuitGraph;
 	const bool console = GetTheme().style.HasSignalConsole();
     const bool phosphor = GetTheme().style.phosphor;
-	if (!BeginToolWindow(circuit ? "МОЗГ БОТА###BotBrainWindow" : BrainWindowTitle, &open))
+	if (!BeginToolWindow(circuit ? Tr("МОЗГ БОТА###BotBrainWindow") : Tr(BrainWindowTitle), &open))
 	{
 		ImGui::End();
 		return BrainAction::None;
@@ -125,32 +126,32 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	if (!console)
 	{
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(2, 8));
-		if (ModeButton("Текущий", version == 0, ImVec2(92, 28)))
+		if (ModeButton(Tr("Текущий"), version == 0, ImVec2(92, 28)))
 			version = 0;
-		ItemTooltip("Мозг, которым бот пользуется сейчас. Правки меняют его поведение; потомки наследуют начальный мозг.");
+		ItemTooltip(Tr("Мозг, которым бот пользуется сейчас. Правки меняют его поведение; потомки наследуют начальный мозг."));
 		ImGui::SameLine();
-		if (ModeButton("Начальный", version == 1, ImVec2(104, 28)))
+		if (ModeButton(Tr("Начальный"), version == 1, ImVec2(104, 28)))
 			version = 1;
-		ItemTooltip("Наследуемая версия мозга. Правки передаются будущим потомкам; текущий мозг этого бота не заменяется.");
+		ItemTooltip(Tr("Наследуемая версия мозга. Правки передаются будущим потомкам; текущий мозг этого бота не заменяется."));
 		ImGui::PopStyleVar();
 		ImGui::SameLine();
 	}
-	if (PanelButton("Вписать", ImVec2(82, 28)))
+	if (PanelButton(Tr("Вписать"), ImVec2(82, 28)))
 		renderer.view.Fit();
-	ItemTooltip("Вписать схему в окно. Колесо — масштаб, средняя кнопка мыши — сдвиг.");
+	ItemTooltip(Tr("Вписать схему в окно. Колесо — масштаб, средняя кнопка мыши — сдвиг."));
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth((std::min)(170.0f, ImGui::GetContentRegionAvail().x));
 	ImGui::SliderFloat("##BrainZoom", &renderer.view.zoomPercent, 50, 250, "%.0f %%", ImGuiSliderFlags_AlwaysClamp);
-	ItemTooltip("Масштаб схемы относительно размера окна");
+	ItemTooltip(Tr("Масштаб схемы относительно размера окна"));
 	if (console)
 	{
 		ImGui::SameLine();
-		ImGui::Checkbox("Эффекты", &renderer.view.effectsEnabled);
-        if (phosphor) ItemTooltip("Мигание всего адреса в такт выделению на поле. Выключите для постоянной инверсии.");
+		ImGui::Checkbox(Tr("Эффекты"), &renderer.view.effectsEnabled);
+        if (phosphor) ItemTooltip(Tr("Мигание всего адреса в такт выделению на поле. Выключите для постоянной инверсии."));
 		ImGui::SameLine();
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ImGui::GetStyle().FramePadding.y);
 		if (version == 0) DrawStatus(running);
-		else ImGui::TextDisabled("АРХИВ");
+		else ImGui::TextDisabled(Tr("АРХИВ"));
         if (GetTheme().style.geneticsLab)
         {
             const float width = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x
@@ -161,7 +162,7 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
                 ImGui::Dummy(ImVec2(width,28));
                 const auto pos = ImGui::GetItemRectMin();
                 const float end = ImGui::GetItemRectMax().x;
-                ImGui::GetWindowDrawList()->AddText(ImVec2(end-72,pos.y+7), ImGui::GetColorU32(Accent()), "ГЕНЕЗИС-88");
+                ImGui::GetWindowDrawList()->AddText(ImVec2(end-72,pos.y+7), ImGui::GetColorU32(Accent()), Tr("ГЕНЕЗИС-88"));
                 DrawHelix(pos.x+5, end-84, pos.y+14, 11, renderer.view.effectsEnabled && version == 0 ? tick : 0);
             }
         }
@@ -172,35 +173,35 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 	const int historyLayer = selected ? renderer.view.selectedLayer : -1;
 	const int historyIndex = selected ? renderer.view.selectedIndex : -1;
 	ImGui::BeginDisabled(!renderer.history.CanUndo(version, historyLayer, historyIndex));
-	if (PanelButton("Отменить", ImVec2(92, 28)))
+	if (PanelButton(Tr("Отменить"), ImVec2(92, 28)))
 		renderer.history.Undo(version, historyLayer, historyIndex, *renderer.selectedNeuron);
 	ImGui::EndDisabled();
-	ItemTooltip("Отменить изменение только выбранного нейрона");
+	ItemTooltip(Tr("Отменить изменение только выбранного нейрона"));
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!renderer.history.CanRedo(version, historyLayer, historyIndex));
-	if (PanelButton("Повторить", ImVec2(92, 28)))
+	if (PanelButton(Tr("Повторить"), ImVec2(92, 28)))
 		renderer.history.Redo(version, historyLayer, historyIndex, *renderer.selectedNeuron);
 	ImGui::EndDisabled();
-	ItemTooltip("Повторить отменённое изменение только выбранного нейрона");
+	ItemTooltip(Tr("Повторить отменённое изменение только выбранного нейрона"));
 	ImGui::SameLine();
     BrainAction command = BrainAction::None;
     if (phosphor)
         command = PhosphorPrompt(renderer.view, renderer.layerCounts, version == 0, running);
     else
     {
-        ImGui::Text("Только этот нейрон: %zu / %zu", renderer.history.Position(version, historyLayer, historyIndex),
+        ImGui::Text(Tr("Только этот нейрон: %zu / %zu"), renderer.history.Position(version, historyLayer, historyIndex),
             renderer.history.Size(version, historyLayer, historyIndex));
-        ItemTooltip("У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота.");
+        ItemTooltip(Tr("У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота."));
     }
-	if (!console) ImGui::Checkbox("Только связи выбранного нейрона", &renderer.view.selectedConnectionsOnly);
+	if (!console) ImGui::Checkbox(Tr("Только связи выбранного нейрона"), &renderer.view.selectedConnectionsOnly);
     if (!console && GetTheme().style.retroBrainEffects)
     {
         ImGui::SameLine();
-        ImGui::Checkbox("Эффекты", &renderer.view.effectsEnabled);
-        ItemTooltip("Мигающие уголки и индикатор шагов мира. Импульсы на выбранных связях движутся скачками; на паузе замирают.");
+        ImGui::Checkbox(Tr("Эффекты"), &renderer.view.effectsEnabled);
+        ItemTooltip(Tr("Мигающие уголки и индикатор шагов мира. Импульсы на выбранных связях движутся скачками; на паузе замирают."));
     }
     renderer.view.SetSimulationState(tick, running, version == 0);
-	if (!console) ImGui::TextWrapped("%s", version == 0 ? "Текущий мозг управляет этим ботом." : "Начальный мозг наследуют будущие потомки.");
+	if (!console) ImGui::TextWrapped("%s", version == 0 ? Tr("Текущий мозг управляет этим ботом.") : Tr("Начальный мозг наследуют будущие потомки."));
 
 	const bool wide = ImGui::GetContentRegionAvail().x >= 720.0f;
 	auto details = [&]() {
@@ -211,31 +212,31 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 			if (split) ImGui::TableNextColumn();
             if (phosphor)
             {
-                ImGui::TextColored(Warning(), "НЕЙРОН [%c%d]", 'A'+renderer.view.selectedLayer, renderer.view.selectedIndex+1);
+                ImGui::TextColored(Warning(), Tr("НЕЙРОН [%c%d]"), 'A'+renderer.view.selectedLayer, renderer.view.selectedIndex+1);
                 const int l = renderer.view.selectedLayer, n = renderer.view.selectedIndex;
-                ImGui::TextDisabled("ИСТОРИЯ %zu / %zu", renderer.history.Position(version,l,n), renderer.history.Size(version,l,n));
+                ImGui::TextDisabled(Tr("ИСТОРИЯ %zu / %zu"), renderer.history.Position(version,l,n), renderer.history.Size(version,l,n));
             }
-			else if (console) ImGui::TextColored(Warning(), "НЕЙРОН %02d/%02d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
-			else ImGui::Text("Слой %d · нейрон %d", renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
+			else if (console) ImGui::TextColored(Warning(), Tr("НЕЙРОН %02d/%02d"), renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
+			else ImGui::Text(Tr("Слой %d · нейрон %d"), renderer.view.selectedLayer + 1, renderer.view.selectedIndex + 1);
 			ImGui::TextUnformatted(renderer.selectedNeuronTypeName);
 			if (*renderer.selectedNeuronCaption)
 				ImGui::TextWrapped("%s", renderer.selectedNeuronCaption);
 			if (split) ImGui::TableNextColumn();
-			if (console && version != 0) ImGui::TextDisabled("НЕТ СИГНАЛА");
-			else ImGui::Text(console ? "СИГНАЛ  %+.3f" : "Значение: %.3f", renderer.selectedNeuronValue);
+			if (console && version != 0) ImGui::TextDisabled(Tr("НЕТ СИГНАЛА"));
+			else ImGui::Text(console ? Tr("СИГНАЛ  %+.3f") : Tr("Значение: %.3f"), renderer.selectedNeuronValue);
 			if (circuit && version == 0)
 				DrawLevel(std::abs(renderer.selectedNeuronValue));
 			if (console && version == 0) renderer.view.scope.Draw(split ? 36.0f : 50.0f);
 			if (split) ImGui::EndTable();
 			if ((int)neuron->type == 5)
-				ImGui::Text("Память: %.3f", renderer.selectedNeuronMemory);
-			ImGui::Text("Смещение: %.3f", neuron->bias * biasScale);
-			SectionTitle("Связи");
+				ImGui::Text(Tr("Память: %.3f"), renderer.selectedNeuronMemory);
+			ImGui::Text(Tr("Смещение: %.3f"), neuron->bias * biasScale);
+			SectionTitle(Tr("Связи"));
 			if (ImGui::BeginTable("##NeuronConnections", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_RowBg))
 			{
-				ImGui::TableSetupColumn("Слой");
-				ImGui::TableSetupColumn("Нейрон");
-				ImGui::TableSetupColumn("Вес");
+				ImGui::TableSetupColumn(Tr("Слой"));
+				ImGui::TableSetupColumn(Tr("Нейрон"));
+				ImGui::TableSetupColumn(Tr("Вес"));
 				ImGui::TableHeadersRow();
 				for (unsigned i = 0; i < neuron->numConnections; ++i)
 				{
@@ -252,32 +253,32 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 			}
 			const bool editable = (int)neuron->type != 1 && (int)neuron->type != 2;
 			ImGui::BeginDisabled(!editable);
-			if (PanelButton("Случайный", ImVec2(HalfWidth(), 30)))
+			if (PanelButton(Tr("Случайный"), ImVec2(HalfWidth(), 30)))
 				renderer.history.Record(version, renderer.view.selectedLayer, renderer.view.selectedIndex,
 					*neuron, [&] { neuron->SetRandom(); });
 			ImGui::SameLine();
-			if (PanelButton("Обнулить", ImVec2(-1, 30)))
+			if (PanelButton(Tr("Обнулить"), ImVec2(-1, 30)))
 				renderer.history.Record(version, renderer.view.selectedLayer, renderer.view.selectedIndex,
 					*neuron, [&] { neuron->SetZero(); });
 			ImGui::EndDisabled();
 		}
 		else
 		{
-			ImGui::TextUnformatted("Выберите нейрон");
-			ImGui::TextWrapped("ЛКМ выбирает нейрон. ПКМ открывает меню нейрона или связи.");
+			ImGui::TextUnformatted(Tr("Выберите нейрон"));
+			ImGui::TextWrapped(Tr("ЛКМ выбирает нейрон. ПКМ открывает меню нейрона или связи."));
 		}
-		if (allowBrainMutation && PanelButton("Мутировать мозг", ImVec2(-1, 30)))
+		if (allowBrainMutation && PanelButton(Tr("Мутировать мозг"), ImVec2(-1, 30)))
 			renderer.history.RecordBrain(version, *(version == 0 ? current : initial),
 				[&] { (version == 0 ? current : initial)->Mutate(); });
-		if (ImGui::CollapsingHeader("Сводка бота"))
+		if (ImGui::CollapsingHeader(Tr("Сводка бота")))
 		{
-			ImGui::Text("Простые: %d", summary.simple);
-			ImGui::Text("Радиальные: %d", summary.radialBasis);
-			ImGui::Text("Случайные: %d", summary.random);
-			ImGui::Text("Память: %d", summary.memory);
-			ImGui::Text("Нейронов: %d", summary.neurons);
-			ImGui::Text("Тупиковых: %d", summary.deadend);
-			ImGui::Text("Связей: %d", summary.connections);
+			ImGui::Text(Tr("Простые: %d"), summary.simple);
+			ImGui::Text(Tr("Радиальные: %d"), summary.radialBasis);
+			ImGui::Text(Tr("Случайные: %d"), summary.random);
+			ImGui::Text(Tr("Память: %d"), summary.memory);
+			ImGui::Text(Tr("Нейронов: %d"), summary.neurons);
+			ImGui::Text(Tr("Тупиковых: %d"), summary.deadend);
+			ImGui::Text(Tr("Связей: %d"), summary.connections);
 		}
 	};
 	const float controlsHeight = console ? 36.0f + ImGui::GetStyle().ItemSpacing.y : 0;
@@ -290,13 +291,13 @@ BrainAction DrawBrainWindow(bool& open, int& version, Brain* current, Brain* ini
 		ImGui::TableNextRow();
 		ImGui::TableSetColumnIndex(0);
 		renderer.Render(version == 0 ? current : initial, ImVec2(0, (std::max)(100.0f, bodyHeight - 28.0f)));
-		ImGui::TextColored(NeuralGraphView::Positive(), circuit ? "+ Сплошная" : "+ Связи");
+		ImGui::TextColored(NeuralGraphView::Positive(), circuit ? Tr("+ Сплошная") : Tr("+ Связи"));
 		ImGui::SameLine();
-		ImGui::TextColored(NeuralGraphView::Negative(), circuit ? "- Пунктир" : "- Связи");
+		ImGui::TextColored(NeuralGraphView::Negative(), circuit ? Tr("- Пунктир") : Tr("- Связи"));
 		if (console && ImGui::GetContentRegionAvail().x > 270)
 		{
 			ImGui::SameLine();
-			ImGui::TextColored(Warning(), "Выбрано");
+			ImGui::TextColored(Warning(), Tr("Выбрано"));
 		}
 		ImGui::TableSetColumnIndex(1);
 		ImGui::BeginChild("##NeuronDetails", ImVec2(0, bodyHeight), false);

@@ -19,6 +19,7 @@
 
 
 
+#include "Language.h"
 #include "Main.h"
 
 #include <algorithm>
@@ -36,16 +37,16 @@ static string FormatFileSize(uintmax_t size)
 	if (size > 1000000)
 	{
 		size /= 1000000;
-		unit += "МБ";
+		unit += vlsui::Tr("МБ");
 	}
 	else if (size > 1000)
 	{
 		size /= 1000;
-		unit += "КБ";
+		unit += vlsui::Tr("КБ");
 	}
 	else
 	{
-		unit += "б";
+		unit += vlsui::Tr("б");
 	}
 
 	return std::to_string(size) + unit;
@@ -265,9 +266,9 @@ void Main::Pause()
 void Main::SpawnInitialPopulation()
 {
 	field->SpawnControlGroup();
-	RecordChartSample(true, "Заселение мира");
+	RecordChartSample(true, vlsui::Tr("Заселение мира"));
 	showFirstPopulationHint = false;
-	LogPrint("Добавлена стартовая группа ботов\r\n");
+	LogPrint(vlsui::Tr("Добавлена стартовая группа ботов\r\n"));
 }
 
 void Main::PlaceWorldWall()
@@ -275,7 +276,7 @@ void Main::PlaceWorldWall()
 	repeat(FieldCellsHeight)
 		field->AddObject(new Rock(0, i));
 
-	LogPrint("Добавлена вертикальная стена\r\n");
+	LogPrint(vlsui::Tr("Добавлена вертикальная стена\r\n"));
 }
 
 void Main::DropWorldOrganics()
@@ -288,7 +289,7 @@ void Main::DropWorldOrganics()
 		}
 	}
 
-	LogPrint("В мир добавлена органика\r\n");
+	LogPrint(vlsui::Tr("В мир добавлена органика\r\n"));
 }
 
 bool Main::MakeStep()
@@ -588,7 +589,7 @@ void Main::RenameSelectedFile()
 {
 	if (!selectedFile)
 	{
-		LogPrint("Файл не выбран\r\n", false, true);
+		LogPrint(vlsui::Tr("Файл не выбран\r\n"), false, true);
 		return;
 	}
 
@@ -596,7 +597,7 @@ void Main::RenameSelectedFile()
 
 	if (newName.empty())
 	{
-		LogPrint("Имя файла пустое\r\n", false, true);
+		LogPrint(vlsui::Tr("Имя файла пустое\r\n"), false, true);
 		return;
 	}
 
@@ -604,7 +605,7 @@ void Main::RenameSelectedFile()
 
 	if (newNamePath.filename() != newNamePath)
 	{
-		LogPrint("Имя файла не должно содержать путь\r\n", false, true);
+		LogPrint(vlsui::Tr("Имя файла не должно содержать путь\r\n"), false, true);
 		return;
 	}
 
@@ -618,7 +619,7 @@ void Main::RenameSelectedFile()
 
 	if (std::filesystem::exists(newPath))
 	{
-		LogPrint("Файл с таким именем уже существует\r\n", false, true);
+		LogPrint(vlsui::Tr("Файл с таким именем уже существует\r\n"), false, true);
 		return;
 	}
 
@@ -627,7 +628,7 @@ void Main::RenameSelectedFile()
 		std::filesystem::rename(oldPath, newPath);
 		if (savedBotPicker.sourcePath == oldPath)
 			savedBotPicker.sourcePath = newPath;
-		LogPrint("Файл переименован\r\n");
+		LogPrint(vlsui::Tr("Файл переименован\r\n"));
 
 		LoadFilenames();
 
@@ -642,7 +643,7 @@ void Main::RenameSelectedFile()
 	}
 	catch (const std::filesystem::filesystem_error&)
 	{
-		LogPrint("Ошибка переименования файла\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка переименования файла\r\n"), false, true);
 	}
 }
 
@@ -704,7 +705,7 @@ void Main::SaveSelectedObjectToNamedFile()
 {
 	if (!selectedObject)
 	{
-		LogPrint("Бот не выбран\r\n", false, true);
+		LogPrint(vlsui::Tr("Бот не выбран\r\n"), false, true);
 		return;
 	}
 
@@ -712,14 +713,14 @@ void Main::SaveSelectedObjectToNamedFile()
 
 	if (saver.SaveObject(selectedObject, savePath))
 	{
-		LogPrint("Объект сохранен\r\n");
+		LogPrint(vlsui::Tr("Объект сохранен\r\n"));
 		newSaveFileName[0] = '\0';
 		LoadFilenames();
 		SelectFileByPath(savePath);
 	}
 	else
 	{
-		LogPrint("Ошибка сохранения объекта\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка сохранения объекта\r\n"), false, true);
 	}
 }
 
@@ -730,23 +731,23 @@ void Main::SaveWorldToNamedFile()
 
 	if (saver.SaveWorld(field, savePath, id, ticknum))
 	{
-		LogPrint("Мир сохранен\r\n");
+		LogPrint(vlsui::Tr("Мир сохранен\r\n"));
 		newSaveFileName[0] = '\0';
 		LoadFilenames();
 		SelectFileByPath(savePath);
 	}
 	else
 	{
-		LogPrint("Ошибка сохранения мира\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка сохранения мира\r\n"), false, true);
 	}
 }
 
 void Main::RequestWorldLoad(const std::filesystem::path& path)
 {
     const auto filePath = path;
-    const std::string description = "Будет загружен файл «" + PathToUtf8(filePath.filename()) +
-        "». Текущий мир, его параметры и история графиков будут заменены сохранением.";
-    feedback.Confirm("Загрузить мир?", description.c_str(), [this, filePath] { LoadWorldFromFile(filePath); });
+    const std::string description = vlsui::Tr("Будет загружен файл «") + PathToUtf8(filePath.filename()) +
+        vlsui::Tr("». Текущий мир, его параметры и история графиков будут заменены сохранением.");
+    feedback.Confirm(vlsui::Tr("Загрузить мир?"), description.c_str(), [this, filePath] { LoadWorldFromFile(filePath); });
 }
 
 bool Main::LoadWorldFromFile(const std::filesystem::path& filePath)
@@ -756,14 +757,14 @@ bool Main::LoadWorldFromFile(const std::filesystem::path& filePath)
 
 	if (ret.id == -1)
 	{
-		LogPrint("Ошибка загрузки мира\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка загрузки мира\r\n"), false, true);
 		return false;
 	}
 
 	if (ret.width != FieldCellsWidth)
-		LogPrint("Мир загружен (ширина не совпадает)\r\n");
+		LogPrint(vlsui::Tr("Мир загружен (ширина не совпадает)\r\n"));
 	else
-		LogPrint("Мир загружен\r\n");
+		LogPrint(vlsui::Tr("Мир загружен\r\n"));
 
 	seed = ret.seed;
 	ticknum = ret.tick;
@@ -771,7 +772,7 @@ bool Main::LoadWorldFromFile(const std::filesystem::path& filePath)
 	field->seed = seed;
 	showFirstPopulationHint = false;
 	chart.ClearChart();
-	RecordChartSample(true, "Мир загружен · начало наблюдений");
+	RecordChartSample(true, vlsui::Tr("Мир загружен · начало наблюдений"));
 	return true;
 }
 
@@ -782,13 +783,13 @@ void Main::QuickSaveWorld()
 
 	if (saver.SaveWorld(field, quickSavePath, id, ticknum))
 	{
-		LogPrint("Быстрое сохранение Classic создано\r\n");
+		LogPrint(vlsui::Tr("Быстрое сохранение Classic создано\r\n"));
 		LoadFilenames();
 		SelectFileByPath(quickSavePath);
 	}
 	else
 	{
-		LogPrint("Ошибка быстрого сохранения мира\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка быстрого сохранения мира\r\n"), false, true);
 	}
 }
 
@@ -798,7 +799,7 @@ void Main::QuickLoadWorld()
 
 	if (!std::filesystem::exists(quickSavePath))
 	{
-		LogPrint("Быстрое сохранение Classic еще не создано\r\n", false, true);
+		LogPrint(vlsui::Tr("Быстрое сохранение Classic еще не создано\r\n"), false, true);
 		return;
 	}
 
@@ -810,7 +811,7 @@ void Main::DeleteSelectedFile()
 {
 	if (!selectedFile)
 	{
-		LogPrint("Файл не выбран\r\n", false, true);
+		LogPrint(vlsui::Tr("Файл не выбран\r\n"), false, true);
 		return;
 	}
 
@@ -826,19 +827,19 @@ void Main::DeleteSelectedFile()
 
 	if (SHFileOperationW(&fileOperation) == 0 && !fileOperation.fAnyOperationsAborted)
 	{
-		LogPrint("Файл перемещен в корзину\r\n");
+		LogPrint(vlsui::Tr("Файл перемещен в корзину\r\n"));
 		LoadFilenames();
 	}
 	else
 	{
-		LogPrint("Ошибка удаления файла\r\n", false, true);
+		LogPrint(vlsui::Tr("Ошибка удаления файла\r\n"), false, true);
 	}
 }
 
 
 Main::Main()
 {
-	LogPrint((char*)"Запущено. Seed:\r\n");
+	LogPrint((char*)vlsui::Tr("Запущено. Seed:\r\n"));
 
 	//Set seed
 	#ifdef RandomSeed		

@@ -1,0 +1,662 @@
+English
+Подтверждение действия###WorldActionConfirm	Confirm action###WorldActionConfirm
+Запущено.	Started.
+Не удалось выполнить действие	Action failed
+Закрыть уведомление	Dismiss notification
+Несохранённые изменения нельзя будет восстановить.	Unsaved changes will be lost.
+Отмена	Cancel
+Подтвердить	Confirm
+Фотосинтетик	Photosynthesizer
+Хищник	Predator
+Питается органикой	Organic matter feeder
+Смешанное питание	Mixed diet
+Питание пока не определено	Diet unknown
+Связь %d:%d → %d:%d	Connection %d:%d → %d:%d
+Изменить вес...	Edit weight...
+Сменить знак веса	Invert weight
+Удалить связь	Delete connection
+Слой %d · нейрон %d	Layer %d · neuron %d
+Добавить связь...	Add connection...
+Выходные нейроны не создают исходящих связей.	Output neurons have no outgoing connections.
+Достигнут лимит связей этого типа нейрона.	Connection limit reached for this neuron type.
+Случайный нейрон	Randomize neuron
+Обнулить нейрон	Zero neuron
+Удалить исходящие связи	Remove outgoing connections
+Отменить	Undo
+Повторить	Redo
+Вписать схему	Fit graph
+Только связи выбранного нейрона	Selected neuron's connections only
+Снять выделение	Deselect
+Новая связь	New connection
+Вес связи	Connection weight
+Слой %d · нейрон %d → слой %d · нейрон %d	Layer %d · neuron %d → layer %d · neuron %d
+Вес: %+.2f	Weight: %+.2f
+Положительный вес усиливает сигнал, отрицательный — подавляет. Ctrl + клик — точный ввод.	Positive weights amplify the signal, negative weights inhibit it. Ctrl + click to enter a value.
+Будет сохранён вес: %+.3f	Weight to save: %+.3f
+Связь уже существует или больше недоступна.	Connection already exists or is unavailable.
+Добавить	Add
+Сохранить	Save
+Мозг бота###BotBrainWindow	Bot brain###BotBrainWindow
+ОШИБКА / ПРОВЕРЬТЕ КОМАНДУ	ERROR / CHECK COMMAND
+   B2 / СВЯЗИ / ПУСК / ПАУЗА / ШАГ	   B2 / LINKS / RUN / PAUSE / STEP
+Введите адрес нейрона латиницей или команду и нажмите Enter. Шаг доступен на паузе в текущем мозге.	Enter a neuron address in Latin letters or a command and press Enter. Step is available when paused in the current brain.
+СВЯЗИ	LINKS
+ПУСК	RUN
+ПАУЗА	PAUSE
+ШАГ	STEP
+ТЕКУЩИЙ	CURRENT
+Текущий мозг управляет этим ботом.	The current brain controls this bot.
+НАЧАЛЬНЫЙ	INITIAL
+Начальный мозг наследуют будущие потомки.	Future offspring inherit the initial brain.
+СВЯЗИ УЗЛА	NODE LINKS
+Показать только связи выбранного нейрона.	Show only the selected neuron's connections.
+Один шаг всей симуляции.	Advance the entire simulation one step.
+Запуск и остановка всей симуляции.	Start or pause the entire simulation.
+МОЗГ БОТА###BotBrainWindow	BOT BRAIN###BotBrainWindow
+Текущий	Current
+Мозг, которым бот пользуется сейчас. Правки меняют его поведение; потомки наследуют начальный мозг.	This brain controls the bot now. Edits affect its behavior. Offspring inherit the initial brain.
+Начальный	Initial
+Наследуемая версия мозга. Правки передаются будущим потомкам; текущий мозг этого бота не заменяется.	Offspring inherit edits to this brain. The bot keeps its current brain.
+Вписать	Fit
+Вписать схему в окно. Колесо — масштаб, средняя кнопка мыши — сдвиг.	Fit graph to window. Scroll to zoom, middle-drag to pan.
+Масштаб схемы относительно размера окна	Graph scale relative to window size
+Эффекты	Effects
+Мигание всего адреса в такт выделению на поле. Выключите для постоянной инверсии.	Blink the address in sync with field selection. Disable for constant inversion.
+АРХИВ	ARCHIVE
+ГЕНЕЗИС-88	GENESIS-88
+Отменить изменение только выбранного нейрона	Undo the selected neuron's last change
+Повторить отменённое изменение только выбранного нейрона	Redo the selected neuron's last change
+Только этот нейрон: %zu / %zu	This neuron only: %zu / %zu
+У каждого нейрона своя история для текущего и начального мозга. Хранится до закрытия окна или смены бота.	Each neuron has separate histories for the current and initial brains until you close this window or switch bots.
+Мигающие уголки и индикатор шагов мира. Импульсы на выбранных связях движутся скачками; на паузе замирают.	Blinking corners and tick indicator. Pulses move in steps along selected connections and freeze when paused.
+НЕЙРОН [%c%d]	NEURON [%c%d]
+ИСТОРИЯ %zu / %zu	HISTORY %zu / %zu
+НЕЙРОН %02d/%02d	NEURON %02d/%02d
+НЕТ СИГНАЛА	NO SIGNAL
+СИГНАЛ  %+.3f	SIGNAL  %+.3f
+Значение: %.3f	Value: %.3f
+Память: %.3f	Memory: %.3f
+Смещение: %.3f	Bias: %.3f
+Связи	Connections
+Слой	Layer
+Нейрон	Neuron
+Вес	Weight
+Случайный	Randomize
+Обнулить	Zero
+Выберите нейрон	Select a neuron
+ЛКМ выбирает нейрон. ПКМ открывает меню нейрона или связи.	Left-click to select a neuron. Right-click a neuron or connection for options.
+Мутировать мозг	Mutate brain
+Сводка бота	Bot summary
+Простые: %d	Simple: %d
+Радиальные: %d	Radial: %d
+Случайные: %d	Random: %d
+Память: %d	Memory: %d
+Нейронов: %d	Neurons: %d
+Тупиковых: %d	Dead ends: %d
+Связей: %d	Connections: %d
++ Сплошная	+ Solid
++ Связи	+ Links
+- Пунктир	- Dashed
+- Связи	- Links
+Выбрано	Selected
+Боты	Bots
+Яблоки	Apples
+Органика	Organic matter
+Фотосинтетики	Photosynthesizers
+Хищники	Predators
+Питаются органикой	Organic matter feeders
+Не определено	Unknown
+Средний запас	Mean energy
+Мало энергии	Low energy
+Рождения	Births
+Гибель	Deaths
+Средний возраст живых	Mean age of living bots
+Охотившиеся боты	Bots that hunted
+ед.	units
+тиков	ticks
+/ 100 тиков	/ 100 ticks
+шт.	count
+Действие	Action
+Фотосинтез: %d → %d	Photosynthesis: %d → %d
+ФС	PS
+Энергия	Energy
+Изменён максимальный запас энергии	Energy capacity changed
+Лето	Summer
+Осень	Autumn
+Зима	Winter
+Весна	Spring
+Сезон	Season
+Сезоны отключены	Seasons disabled
+Океан	Ocean
+Изменён уровень океана	Ocean level changed
+Ил	Silt
+Изменён уровень ила / грязи	Silt / mud level changed
+Ручное изменение: добавлено %llu, удалено %llu ботов	Manual edit: %llu bots added, %llu removed
+Правка	Edit
+Тик %.0f	Tick %.0f
+Укрупнённые замеры: средние значения	Aggregated samples: averages
+≈ %.0f ботов	≈ %.0f bots
+Диапазон: %.1f … %.1f %s	Range: %.1f … %.1f %s
+Тик %.0f · %s	Tick %.0f · %s
+Время, тики	Time, ticks
+Режим	Mode
+Период	Period
+Вся история	All time
+Последние 5 000 тиков	Last 5,000 ticks
+Последние 10 000 тиков	Last 10,000 ticks
+Последние 50 000 тиков	Last 50,000 ticks
+Шкала	Scale
+Показать колебания	Show fluctuations
+Приблизить шкалу к значениям. От нуля — для общего размера; колебания — для небольших изменений.	Zoom in on the values. Start at zero for totals or show fluctuations for small changes.
+Как в прежнем графике CB3: все боты, уже получавшие энергию от охоты, включая смешанное питание.	As in the original CB3 chart, counts all bots that gained energy by hunting, including mixed diets.
+Доля живых ботов с запасом энергии ниже 20% установленного максимума.	Share of living bots with less than 20% of maximum energy.
+Возраст живых	Age of living bots
+Отдельная шкала в тиках. Средний возраст живых не равен продолжительности жизни погибших.	Separate scale in ticks. Average age of living bots differs from lifespan at death.
+События	Events
+Очистить историю	Clear history
+Очистить только наблюдения. Мир и время симуляции сохраняются.	Clear observations only. Keep the world and simulation time.
+История появится при следующем замере.	History starts with the next sample.
+Ручной масштаб · «Вписать» возвращает слежение за последними тиками	Manual zoom · Fit resumes tracking the latest ticks
+Старые замеры укрупнены · диапазон сохраняет минимумы и максимумы	Older samples aggregated · range preserves minimum and maximum
+Первый замер · новые точки каждые 25 тиков симуляции	First sample · new points every 25 simulation ticks
+Наведение — значения · щелчок — закрепить · колесо / перетаскивание — масштаб	Hover for values · click to pin · scroll / drag to zoom
+Живых ботов нет — показатель не определяется	No living bots — metric undefined
+Энергия, ед.	Energy, units
+Мало энергии, %	Low energy, %
+Доля живых ботов, %	Share of living bots, %
+Событий / 100 тиков	Events / 100 ticks
+Количество	Count
+Возраст живых, тики	Age of living bots, ticks
+Популяция	Population
+Питание	Diet
+Рождения / гибель	Births / deaths
+Графики	Charts
+%s · нет данных	%s · no data
+Рож. %.0f · гиб. %.0f / 100 т.	Born %.0f · died %.0f / 100 ticks
+ п.п.	 pp
+Графики экосистемы###EcosystemCharts	Ecosystem charts###EcosystemCharts
+Популяция и ресурсы	Population and resources
+Состав по питанию	Diet breakdown
+Главное	Main
+шаги: %i	steps: %i
+(интервал %i, тиков/с: %i, кадров/с: %i)	(interval %i, ticks/s: %i, frames/s: %i)
+Всего объектов: %i	Total objects: %i
+Всего ботов: %i	Total bots: %i
+Сезон: лето	Season: summer
+Сезон: осень	Season: autumn
+Сезон: зима	Season: winter
+Сезон: весна	Season: spring
+Слоев: %i, нейронов: %i, сдвиг X: %i	Layers: %i, neurons: %i, X offset: %i
+Зерно: %i, id симуляции: %i	Seed: %i, simulation ID: %i
+Система	System
+Платформа	Platform
+Ядер процессора: %d	CPU cores: %d
+Память: %.2f ГБ	Memory: %.2f GB
+, потоков: %u	, threads: %u
+Управление	Controls
+Стоп	Stop
+Старт	Start
+лимит тиков	tick limit
+лимит кадров	frame limit
+энергия ФС	PS energy
+кисть	brush
+Выбор	Select
+тип: бот  X: %i, Y: %i	type: bot  X: %i, Y: %i
+возраст: %i / %i	age: %i / %i
+энергия: %i (ФС: %i, охота: %i)	energy: %i (PS: %i, hunting: %i)
+метки: {	markers: {
+цвет: {%i, %i, %i}	color: {%i, %i, %i}
+Новый	New
+Показать мозг	Show brain
+Вид	View
+Режим:	Mode:
+Обычный	Normal
+Охота	Hunting
+Без отрис.	No render
+Журнал	Log
+Действие мыши	Mouse action
+Выбрать	Select
+Удалить	Delete
+Камень	Rock
+Из файла	From file
+Мутировать	Mutate
+Окна	Windows
+Файлы	Files
+Инструменты	Tools
+Среда	Environment
+График	Chart
+Инфо	Info
+Выход	Exit
+Организм	Organism
+Выбранный объект	Selected object
+Бот  •  X %i  •  Y %i	Bot  •  X %i  •  Y %i
+Возраст: %i / %i	Age: %i / %i
+Энергия: %i / %i	Energy: %i / %i
+Метки родства	Kinship markers
+Цвет линии	Lineage color
+Перекрасить выбранного бота и его близких родственников в случайный цвет.	Assign a random color to this bot and its close relatives.
+Мозг	Brain
+Ничего не выбрано.	Nothing selected.
+Выберите инструмент «Выбор» справа и нажмите на бота в мире.	Choose Select on the right and click a bot in the world.
+Условия мира	World conditions
+Уровень океана	Ocean level
+%d клеток	%d cells
+Уровень ила / грязи	Silt / mud level
+Энергия фотосинтеза	Photosynthesis energy
+Появление яблок	Spawn apples
+Все условия среды	All environment settings
+C · ограничения размножения, отбор, органика и остальные условия	C · reproduction limits, selection, organic matter and other settings
+Отрисовка	Rendering
+Лимит кадров в секунду	Frame rate limit
+%d кадров/с	%d FPS
+0 — без ограничения. Режимы просмотра и отключение отрисовки находятся на нижней панели.	0 — unlimited. Use the bottom bar to switch views or disable rendering.
+Мир	World
+Состояние мира	World status
+Шаг	Step
+Скорость	Speed
+Объекты	Objects
+Быстрые действия	Quick actions
+Стена	Wall
+Вертикальная стена в X=0 (F2)	Vertical wall at X=0 (F2)
+Насыпать органику в верхней части мира (F3)	Scatter organic matter near the top of the world (F3)
+Быстрое сохранение	Quick save
+отдельный слот Classic	separate Classic slot
+Сохранить F5	Save F5
+F5 — перезаписывает быстрый слот Classic	F5 — overwrite the Classic quick save
+Загрузить F9	Load F9
+F9 — заменяет текущий мир быстрым сохранением	F9 — replace the current world with the quick save
+Быстрое сохранение Classic еще не создано	No Classic quick save yet
+Техническая информация	Technical details
+Платформа: %s	Platform: %s
+Процессоры: %d	Processors: %d
+Потоки симуляции: %u	Simulation threads: %u
+Слоев %i  •  нейронов %i	Layers %i  •  neurons %i
+Ещё	More
+Сохранения	Saves
+Справка	Help
+Режим симуляции	Simulation mode
+Перейти в CyberBiology3	Switch to CyberBiology3
+Сохранения и загрузка	Save and load
+Сохранения этого режима отделены от CyberBiology3 и используют собственный быстрый слот.	This mode has its own quick save slot and stores saves separately from CyberBiology3.
+Новое сохранение	New save
+пустое имя создаст имя по дате и времени	leave blank to use the date and time
+Имя нового сохранения	New save name
+Сохранить мир	Save world
+Сохранить бота	Save bot
+Сохранить выбранного бота	Save selected bot
+Сначала выберите бота в мире	Select a bot in the world first
+Библиотека сохранений	Save library
+Миры	Worlds
+бот	bot
+Файлов: %d	Files: %d
+Обновить	Refresh
+Имя	Name
+Размер	Size
+Дата	Date
+Сохранённых ботов пока нет	No saved bots yet
+Сохранённых миров пока нет	No saved worlds yet
+Имя файла	File name
+Переименовать	Rename
+Выберите сохранение, чтобы загрузить, переименовать или удалить его.	Select a save to load, rename or delete it.
+Файл создан в другом или устаревшем режиме и не может быть загружен в Classic.	This file belongs to another or outdated mode and cannot be loaded in Classic.
+Заменить выбранного бота…	Replace selected bot…
+Загрузить бота	Load bot
+Загрузить мир…	Load world…
+Объект загружен\r\n	Object loaded\r\n
+Ошибка загрузки объекта: клетка занята или вне поля\r\n	Cannot load object: cell occupied or outside the field\r\n
+Ошибка загрузки объекта\r\n	Failed to load object\r\n
+Заменить выбранного бота?	Replace selected bot?
+Выбранный бот будет удалён и заменён ботом из файла. Для размещения копий на пустых клетках используйте инструмент «Из файла».	The selected bot will be replaced with the bot from the file. Use From file to place copies in empty cells.
+Удалить в корзину	Move to Recycle Bin
+Эти действия меняют весь мир. Перед выполнением появится подтверждение.	These actions affect the entire world. You will be asked to confirm.
+Очистить мир…	Clear world…
+Очистить мир?	Clear world?
+Будут удалены все объекты, обнулено время и очищена история графиков. Условия среды сохранятся.	Remove all objects, reset time and clear chart history. Environment settings will be kept.
+Мир очищен\r\n	World cleared\r\n
+Удалить всех ботов…	Remove all bots…
+Удалить всех ботов?	Remove all bots?
+Все живые боты будут удалены без превращения в органику. Камни и пища останутся.	Remove all living bots without turning them into organic matter. Rocks and food will remain.
+Боты удалены вручную	Bots removed manually
+Все боты удалены\r\n	All bots removed\r\n
+Обнулить время…	Reset time…
+Обнулить время?	Reset time?
+Счётчик тиков начнётся с нуля, история графиков будет очищена. Объекты и их возраст сохранятся.	Reset ticks to zero and clear chart history. Objects keep their ages.
+Время обнулено	Time reset
+Время обнулено, начата новая история графиков\r\n	Time reset, new chart history started\r\n
+Условия среды	Environment settings
+Изменения действуют сразу. Вероятности: 0 %% — правило отключено, 100 %% — срабатывает при каждой проверке.	Changes apply immediately. Probabilities: 0 %% disables the rule, 100 %% triggers it at every check.
+Наведите на настройку для пояснения. Ctrl + щелчок по шкале — точный ввод.	Hover for details. Ctrl + click a slider to enter a value.
+Отбор по движению	Movement selection
+Гибель без движения вправо в воде	Death if no rightward movement in water
+При проверке в воде бот может погибнуть, если за период ни разу не увеличил координату X.	At each check in water, a bot may die if its X coordinate never increased during the period.
+Период проверки движения вправо	Rightward movement check interval
+%d + 1 тиков в воде	%d + 1 ticks in water
+Проверка выполняется через значение + 1 тиков пребывания в воде. 0 — проверка каждый тик в воде.	Check after the specified number of ticks in water plus one. Set to 0 to check every tick in water.
+Гибель при недостатке движений по Y	Death if too few moves along Y
+После первых 3 тиков: если число движений по Y меньше (возраст − 3) / 3, бот может погибнуть с этой вероятностью в каждом тике.	After the first 3 ticks, this death chance applies each tick if Y moves are below (age − 3) / 3.
+Вода, суша и размножение	Water, land and reproduction
+Вероятность запрета рождения на суше	Chance to block birth on land
+Отменяет попытку размножения на суше с указанной вероятностью.	Cancel reproduction on land with this probability.
+Вероятность запрета рождения в воде	Chance to block birth in water
+Отменяет попытку размножения в воде над слоем ила. На ил это правило не распространяется.	Cancel reproduction in water above the silt. Does not apply in silt.
+Вероятность блокировки фотосинтеза в воде	Chance to block photosynthesis in water
+Бот не получит энергию при попытке фотосинтеза в воде над илом.	The bot gains no energy from photosynthesis in water above the silt.
+Вероятность блокировки фотосинтеза в иле	Chance to block photosynthesis in silt
+Бот не получит энергию при попытке фотосинтеза в слое ила.	The bot gains no energy from photosynthesis in silt.
+Запрет рождения без посещения суши	Block birth before visiting land
+Если бот ещё не был на суше, рождение отменяется с этой вероятностью. В Classic энергия на попытку размножения при этом уже потрачена.	Cancel birth with this probability if the bot has never visited land. In Classic the energy cost has already been paid.
+Запрет рождения без 4 фотосинтезов на суше	Block birth until 4 photosyntheses on land
+Пока бот не выполнил фотосинтез на суше хотя бы 4 раза, попытка размножения блокируется с указанной вероятностью.	Block reproduction with this probability until the bot has photosynthesized on land at least 4 times.
+Глубина океана	Ocean depth
+Число нижних рядов мира, занятых водой. 0 — воды нет.	Number of bottom rows covered by water. Set to 0 for no water.
+Толщина слоя ила	Silt thickness
+Число нижних рядов, считающихся илом. Ил виден внутри водной области.	Number of bottom rows considered silt. Silt is visible underwater.
+Пища	Food
+Вероятность органики после гибели бота	Chance to leave organic matter on death
+При естественной гибели бот может оставить органику с оставшейся положительной энергией. Это не частота случайного появления пищи.	On natural death, a bot may leave its remaining positive energy as organic matter. This does not control random food spawning.
+Энергия нового яблока	Energy per new apple
+%d ед.	%d units
+Запас энергии яблок, которые появятся после изменения настройки.	Energy of apples spawned after this change.
+Создавать яблоки	Spawn new apples
+Разрешить появление новых яблок на суше. Уже существующие яблоки сохраняются.	Allow new apples to spawn on land. Existing apples remain.
+Вернуть начальные условия…	Restore defaults…
+Сбросить условия среды?	Reset environment settings?
+Настройки отбора, воды, ила и пищи вернутся к начальным значениям. Награда за фотосинтез, объекты и время мира сохранятся.	Reset selection, water, silt and food settings. Keep the photosynthesis reward, objects and world time.
+Условия среды сброшены	Environment reset
+Начальные условия среды восстановлены\r\n	Default environment restored\r\n
+Горячие клавиши	Keyboard shortcuts
+Клавиша	Key
+Space или Pause	Space or Pause
+Старт/стоп симуляции	Start or pause simulation
+Один шаг вперед, если симуляция на паузе	Advance one step while paused
+Создать стартовую группу случайных ботов	Add a starting population of random bots
+Поставить вертикальную стену из камней в X=0	Build a vertical rock wall at X=0
+Насыпать органику в верхней части мира	Scatter organic matter near the top of the world
+Обычный режим вида	Normal view
+Режим "Охота"	Hunting view
+Режим "Энергия"	Energy view
+Без отрисовки поля	Hide field
+Двигать камеру по X	Move camera along X
+Двигать камеру быстрее	Move camera faster
+Сбросить сдвиг камеры к X=0	Reset camera to X=0
+Прыжок камеры по X	Jump along X
+Прыгнуть к первому найденному боту	Jump to the first bot found
+Окно файлов	Files window
+Окно опасных действий	Dangerous actions window
+Окно среды	Environment window
+Окно графика	Chart window
+Окно мозга выбранного бота	Selected bot's brain
+Мышь	Mouse
+Описание	Description
+ЛКМ по клетке	Left-click a cell
+Выполнить выбранную функцию мыши: выбрать бота, удалить, поставить камень, загрузить объект из файла или мутировать.	Use the active tool to select a bot, delete an object, place a rock, load an object from a file or mutate a bot.
+Колесико	Scroll wheel
+Приблизить или отдалить поле относительно курсора. Отдаление ограничено размером области поля в окне.	Zoom around the cursor. Zooming out stops when the field fits the window.
+Зажать СКМ	Hold middle button
+Перетаскивать поле для просмотра увеличенного участка.	Drag to pan across the enlarged field.
+Подтверждение выхода	Confirm exit
+Выйти из приложения?	Exit application?
+Да	Yes
+Нет	No
+Подтверждение смены режима	Confirm mode change
+Переключение режима остановит текущую симуляцию и создаст новый мир %s. Текущий мир не конвертируется.	Switching modes stops the simulation and creates a new %s world. The current world will not be converted.
+Переключить	Switch
+Мир очищен	World cleared
+МБ	MB
+КБ	KB
+б	B
+Заселение мира	Populate world
+Добавлена стартовая группа ботов\r\n	Starting population added\r\n
+Добавлена вертикальная стена\r\n	Vertical wall added\r\n
+В мир добавлена органика\r\n	Organic matter added\r\n
+Classic (старый)	Classic (legacy)
+мир	world
+файл	file
+Файл не выбран\r\n	No file selected\r\n
+Имя файла пустое\r\n	File name is empty\r\n
+Имя файла не должно содержать путь\r\n	File name cannot contain a path\r\n
+Файл с таким именем уже существует\r\n	A file with this name already exists\r\n
+Файл переименован\r\n	File renamed\r\n
+Ошибка переименования файла\r\n	Failed to rename file\r\n
+Бот не выбран\r\n	No bot selected\r\n
+Объект сохранен\r\n	Object saved\r\n
+Ошибка сохранения объекта\r\n	Failed to save object\r\n
+Мир сохранен\r\n	World saved\r\n
+Ошибка сохранения мира\r\n	Failed to save world\r\n
+Будет загружен файл «	Loading “
+». Текущий мир, его параметры и история графиков будут заменены сохранением.	” will replace the current world, settings and chart history.
+Загрузить мир?	Load world?
+Ошибка загрузки мира\r\n	Failed to load world\r\n
+Мир загружен (ширина не совпадает)\r\n	World loaded (width mismatch)\r\n
+Мир загружен\r\n	World loaded\r\n
+Мир загружен · начало наблюдений	World loaded · observations started
+Быстрое сохранение Classic создано\r\n	Classic quick save created\r\n
+Ошибка быстрого сохранения мира\r\n	Failed to quick save world\r\n
+Быстрое сохранение Classic еще не создано\r\n	No Classic quick save yet\r\n
+Файл перемещен в корзину\r\n	File moved to Recycle Bin\r\n
+Ошибка удаления файла\r\n	Failed to delete file\r\n
+Запущено. Seed:\r\n	Started. Seed:\r\n
+Модуль сигнала за 40 наблюдений. Полная высота соответствует единице.	Signal magnitude over 40 samples. Full height equals one.
+Модуль сигнала за 40 наблюдений. Щелчок — осциллограф.	Magnitude over 40 samples. Click for waveform.
+Сигнал со знаком. Ноль по центру. Щелчок — столбцы.	Signed signal. Zero in the center. Click for bars.
+Последние 40 наблюдаемых значений. Ноль по центру. Масштаб подстраивается под амплитуду.	Last 40 observed values. Zero in the center. Scale adjusts to amplitude.
+СЛОЙ %c	LAYER %c
+ВХОДЫ	INPUTS
+ВЫХОДЫ	OUTPUTS
+Входы	Inputs
+Действия	Actions
+Слой %d	Layer %d
+В	I
+Д	O
+Р	R
+М	M
+ТАКТ	TICK
+ТАКТ %06u	TICK %06u
+ЛКМ по подсвеченной цели · Esc / ПКМ — отмена	Click a highlighted target · Esc / right-click to cancel
+ПКМ — меню нейрона или связи	Right-click for neuron or connection menu
+ЛКМ — выбрать цель	Click to select target
+Недоступная цель: нужен следующий слой и новая связь.	Invalid target: choose a new connection to the next layer.
+%d:%d → %d:%d · вес %+.3f	%d:%d → %d:%d · weight %+.3f
+ПКМ — изменить вес или удалить связь	Right-click to edit weight or delete connection
+энергия	energy
+зрение	vision
+возраст	age
+направление	direction
+высота	height
+поворот	turn
+движение	move
+фотосинтез	photosynthesis
+размножение	reproduce
+атака	attack
+простой	simple
+входной	input
+выходной	output
+радиальный	radial
+память	memory
+случайный	random
+другой	other
+Выберите бота##SavedBotPicker	Choose bot##SavedBotPicker
+Выберите сохранённого бота для размещения в мире.	Choose a saved bot to place in the world.
+Режим: %s	Mode: %s
+Сохранённых ботов пока нет. Выберите бота в мире и сохраните его через «Сохранения».	No saved bots yet. Select a bot in the world and save it via Saves.
+После выбора нажмите на пустую клетку. Можно разместить несколько копий.	Click an empty cell after selecting a bot. You can place multiple copies.
+Размещать	Place
+Не удалось загрузить бота. Выберите другой файл или обновите список.	Failed to load bot. Choose another file or refresh the list.
+Тёмная	Dark
+Светлая	Light
+Ретрофутуризм	Retrofuturism
+Терминал 1984	Terminal 1984
+СПЕКТР-89	SPECTR-89
+ФОСФОР-78	PHOSPHOR-78
+БОРТ-86	BORT-86
+Другая	Custom
+Оформление	Appearance
+Тема	Theme
+Не удалось сохранить тему. При следующем запуске выбор может не восстановиться.	Failed to save theme. Your choice may be lost on restart.
+Симуляция идет	Running
+Пауза	Paused
+Заселить мир	Populate
+F1 · Добавить стартовую группу случайных ботов к текущему миру	F1 · Add a starting group of random bots to the current world
+Запустить	Run
+Space / Pause · запуск и остановка симуляции	Space / Pause · start or pause simulation
+Один шаг	One step
+Num + · шаг симуляции на паузе	Num + · step while paused
+%d тиков/с	%d ticks/s
+Лимит скорости симуляции. 0 — без ограничения. Ctrl + щелчок — ввести точное значение. Фактическая скорость показана внизу (TPS).	Simulation speed limit. 0 — unlimited. Ctrl + click to enter a value. Actual speed appears below (TPS).
+VLS / ФОСФОР-78	VLS / PHOSPHOR-78
+Z · сохранение и загрузка миров и отдельных ботов	Z · save and load worlds and individual bots
+МЫШЬ	MOUSE
+Мутация	Mutate
+Нажмите на бота, чтобы изучить его	Click a bot to inspect it
+Удалять объекты в области кисти	Delete objects within the brush
+Размещать камни в области кисти	Place rocks within the brush
+Выбрать сохранённого бота и размещать его копии в мире	Select a saved bot and place copies in the world
+Мутировать ботов в области кисти	Mutate bots within the brush
+Бот:	Bot:
+Не выбран	None
+Сменить…	Change…
+Выбрать…	Choose…
+Нажмите на пустую клетку, чтобы добавить бота.	Click an empty cell to add a bot.
+Радиус кисти	Brush radius
+Мир пока пуст	World is empty
+Всё начинается с первой популяции	Start with the first population
+Создайте первую популяцию.	Create the first population.
+Заселите мир случайными ботами, затем запустите симуляцию.	Populate the world with random bots, then start the simulation.
+F1 · существующие объекты и параметры мира сохраняются	F1 · existing objects and settings are kept
+Или откройте мир через «Сохранения».	Or open a world via Saves.
+Ожидание данных	Waiting for data
+История популяции обновляется во время симуляции	Population history updates during the simulation
+Фотосинтез: %i	Photosynthesis: %i
+Охота: %i	Hunting: %i
+Органика и яблоки: %i	Organic matter and apples: %i
+Родство	Kinship
+Без отрисовки	Hide field
+Режим просмотра	View mode
+Num 1 · Собственные цвета ботов и родственных линий	Num 1 · Bot and family colors
+Num 2 · Источники питания: красный — охота, зелёный — фотосинтез, синий — органика и яблоки	Num 2 · Food sources: red for hunting, green for photosynthesis, blue for organic matter and apples
+Num 3 · Карта запаса энергии: от жёлтого (мало) к красному (много)	Num 3 · Energy map from yellow (low) to red (high)
+Num 4 · Скрыть поле для ускорения расчёта; интерфейс продолжает работать	Num 4 · Hide the field to speed up simulation while keeping the interface active
+Фотосинтез	Photosynthesis
+Много энергии	High energy
+Цвета родственных линий	Family colors
+Поле скрыто · интерфейс доступен	Field hidden · interface active
+Боты: %u	Bots: %u
+Шаг: %u	Step: %u
+Объекты: %u	Objects: %u
+Фаза 	Phase 
+ тиков: 	 ticks: 
+Готово!	Done!
+Все эпохи завершены	All epochs complete
+движение по Y	Y movement
+ФС на суше хотя бы раз	photosynthesize on land at least once
+уровень ила	silt level
+без ФС в иле	no PS in silt
+без ФС в воде	no PS in water
+отключение движения по Y	disable Y movement
+снять требование ФС на суше	remove land PS requirement
+вернуть энергию ФС к 6	restore PS energy to 6
+движение по X	X movement
+дистанция X до деления	X distance before division
+Эпоха: 	Epoch: 
+Результаты	Results
+Время	Time
+Автоадаптация	Auto adaptation
+Журнал автоадаптации	Adaptation log
+Прогресс шага: %i / %i	Step progress: %i / %i
+ [ожидание популяции: %i / %i]	 [waiting for population: %i / %i]
+Текущая фаза: %s	Current phase: %s
+Остановить автоадаптацию	Stop adaptation
+Создать ветры	Create winds
+Создать ныряльщиков	Create divers
+Очистить журнал	Clear log
+Итерации	Iterations
+Визуализировать	Visualize
+Попытка не удалась. Начинаю заново...	Attempt failed. Restarting...
+Начальная энергия бота должна быть не меньше 300!	Starting bot energy must be at least 300!
+Ширина поля должна быть больше 4000!	Field width must exceed 4000!
+[Ныряльщики] Запущено...	[Divers] Started...
+Ширина поля должна быть больше 350!	Field width must exceed 350!
+[Ветры] Запущено...	[Winds] Started...
+Сезон: %s ( %i/%i )	Season: %s ( %i/%i )
+Размер мира: %i (%i экранов)	World size: %i (%i screens)
+Средний возраст ботов: %i (макс.: %i)	Mean bot age: %i (max: %i)
+, потоков: %i	, threads: %i
+Новый цвет	New color
+Опасное	Danger
+Автоадапт.	Adaptation
+Средний возраст	Mean age
+Размер мира	World size
+%i клеток	%i cells
+Сезон: %s  •  %i / %i	Season: %s  •  %i / %i
+Вертикальная стена (F2)	Vertical wall (F2)
+Добавить органику (F3)	Add organic matter (F3)
+Камни	Rocks
+Случайные камни (F4)	Random rocks (F4)
+Мутация F11	Mutate F11
+Солнечная вспышка — мутировать ботов (F11)	Solar flare — mutate bots (F11)
+отдельный слот CyberBiology3	separate CyberBiology3 slot
+F5 — перезаписывает быстрый слот CyberBiology3	F5 — overwrite the CyberBiology3 quick save
+Быстрое сохранение CyberBiology3 еще не создано	No CyberBiology3 quick save yet
+Потоков больше, чем процессоров	More threads than processors
+Текущий мир будет закрыт. Сохраните эксперимент перед выходом.	The current world will close. Save your experiment before exiting.
+Перейти в Classic	Switch to Classic
+Сохранения этого режима отделены от Classic и используют собственный быстрый слот.	This mode has its own quick save slot and stores saves separately from Classic.
+Файл создан в другом режиме и не может быть загружен в CyberBiology3.	This file belongs to another mode and cannot be loaded in CyberBiology3.
+Частичная загрузка добавляет данные к текущему миру без замены параметров.	Partial loading adds data to the current world and keeps its settings.
+Добавить только ландшафт	Add terrain only
+Ландшафт загружен (ширина не совпадает)\r\n	Terrain loaded (width mismatch)\r\n
+Ландшафт загружен\r\n	Terrain loaded\r\n
+Ошибка загрузки ландшафта\r\n	Failed to load terrain\r\n
+Добавить только ботов	Add bots only
+Боты загружены (ширина не совпадает)\r\n	Bots loaded (width mismatch)\r\n
+Боты загружены\r\n	Bots loaded\r\n
+Ошибка загрузки ботов\r\n	Failed to load bots\r\n
+Будут удалены все объекты, обнулено время и очищена история графиков. Параметры среды также вернутся к начальным значениям.	Remove all objects, reset time, clear chart history and restore default environment settings.
+Удаление от места рождения перед делением в воде	Distance from birthplace before division in water
+%d клеток по X	%d cells along X
+Для размножения в воде бот должен отдалиться от места рождения по X на это расстояние. Считается расстояние, а не число сделанных шагов. 0 — ограничение отключено.	To reproduce in water, a bot must move this far along X from its birthplace. Distance counts, regardless of steps. Set to 0 to disable.
+Гибель при недостатке движений по X	Death if too few moves along X
+После первых 3 тиков: если число движений по X меньше (возраст − 3) / 3, бот может погибнуть с этой вероятностью в каждом тике.	After the first 3 ticks, this death chance applies each tick if X moves are below (age − 3) / 3.
+Жизнь и наследование	Life and inheritance
+Предельный возраст бота	Maximum bot age
+%d тиков	%d ticks
+При достижении этого возраста бот погибает.	Bots die when they reach this age.
+Предельный запас энергии	Maximum energy
+Верхняя граница энергии бота.	Upper limit on bot energy.
+Задержка размножения	Reproduction delay
+Минимальный возраст размножения для новых ботов. Между рождениями эта задержка не повторяется; уже живущие боты сохраняют прежний порог.	Minimum reproduction age for new bots. The delay applies only once. Existing bots keep their previous threshold.
+Без мутаций при рождении	No mutations at birth
+Отключает наследственные мутации при рождении. Ручные изменения мозга и мутаген остаются доступны.	Disable inherited mutations at birth. Manual brain edits and mutagen remain available.
+Гибель при попытке атаки	Death on attack attempt
+Бот погибает, когда мозг выбирает атаку, даже если перед ним нет жертвы. Это жёсткий отбор против атакующего поведения.	A bot dies when its brain chooses to attack, even without prey ahead. This strongly selects against aggression.
+Сезоны	Seasons
+Использовать сезоны	Enable seasons
+Периодически меняет награду за фотосинтез на суше. Под водой сезонный множитель не применяется.	Periodically change the photosynthesis reward on land. No seasonal multiplier underwater.
+Интервал смены сезона	Season interval
+Число тиков между сменами сезона при включённых сезонах.	Ticks between season changes when seasons are enabled.
+Параметры среды вернутся к начальным значениям режима. Объекты и время мира сохранятся.	Restore default environment settings for this mode. Objects and world time will be kept.
+Подтверждение смены режима##CB3	Confirm mode change##CB3
+Переключение режима остановит текущую симуляцию и создаст новый мир Classic. Текущий мир не конвертируется.	Switching modes stops the simulation and creates a new Classic world. The current world will not be converted.
+В мир добавлены случайные камни\r\n	Random rocks added\r\n
+Мутировать весь мир?	Mutate entire world?
+Мозг, цвет и метки родства ботов будут изменены мутагеном.	Mutagen will change bots' brains, colors and kinship markers.
+Мутация всего мира	World mutation
+Мутация всего мира выполнена\r\n	World mutation complete\r\n
+Быстрое сохранение CyberBiology3 создано\r\n	CyberBiology3 quick save created\r\n
+Быстрое сохранение CyberBiology3 еще не создано\r\n	No CyberBiology3 quick save yet\r\n
+Запущено. Зерно:\r\n	Started. Seed:\r\n
+базовый	basic
+вход	input
+выход	output
+зона	zone
+глаз1	eye1
+родственник	relative
+смотрит на меня	facing me
+желаемый_поворот_x	target_turn_x
+желаемый_поворот_y	target_turn_y
+переварить_органику	digest_organics
+число_детей	offspring_count
+энергия_детей	offspring_energy
+Тип питания по учтённым источникам энергии. Нужны данные минимум о 20 единицах; один источник должен давать не менее 2/3, иначе питание смешанное. Тип может меняться. Яблоки и мёртвая органика учитываются вместе.	Diet is based on at least 20 units of recorded energy. A source must supply at least 2/3 or the diet is mixed. Diet may change. Apples and dead organic matter count together.
+Язык	Language
+Не удалось сохранить язык.	Could not save language.

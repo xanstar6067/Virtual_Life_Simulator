@@ -1,3 +1,4 @@
+#include "../Language.h"
 #include "NeuralNetRenderer.h"
 
 namespace cb3
@@ -35,7 +36,7 @@ void NeuralNetRenderer::Render(const Bot::BrainView* brain, const ImVec2& size)
 								  : layer == (int)NumNeuronLayers - 1 ? outputLayerCaptions[index]
 																	  : "";
 			const char* typeName = NeuronTypeNames[neuron.type];
-			neurons.push_back({layer, index, (int)neuron.type, caption, typeName, brain->allValues[layer][index]});
+			neurons.push_back({layer, index, (int)neuron.type, vlsui::Tr(caption), vlsui::Tr(typeName), brain->allValues[layer][index]});
 			for (unsigned c = 0; c < neuron.numConnections; ++c)
 			{
 				const auto& edge = neuron.allConnections[c];

@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "NeuralGraphView.h"
 #include "imgui_internal.h"
@@ -128,51 +129,51 @@ struct BrainGraphEditor
                 const int edge = Connection(neuron, targetLayer, targetIndex);
                 if (targetLayer >= 0)
                 {
-                    ImGui::Text("Связь %d:%d → %d:%d", sourceLayer+1, sourceIndex+1, targetLayer+1, targetIndex+1);
+                    ImGui::Text(Tr("Связь %d:%d → %d:%d"), sourceLayer+1, sourceIndex+1, targetLayer+1, targetIndex+1);
                     ImGui::Separator();
-                    if (ImGui::MenuItem("Изменить вес...", nullptr, false, edge >= 0))
+                    if (ImGui::MenuItem(Tr("Изменить вес..."), nullptr, false, edge >= 0))
                     {
                         adding = false; draftWeight = neuron.allConnections[edge].weight * rules.weightScale;
                         requestWeight = true;
                     }
-                    if (ImGui::MenuItem("Сменить знак веса", nullptr, false, edge >= 0))
+                    if (ImGui::MenuItem(Tr("Сменить знак веса"), nullptr, false, edge >= 0))
                         record([&] {
                             using Weight = decltype(neuron.allConnections[edge].weight);
                             neuron.allConnections[edge].weight = NativeWeight<Weight>(-neuron.allConnections[edge].weight * rules.weightScale, rules);
                         });
-                    if (ImGui::MenuItem("Удалить связь", nullptr, false, edge >= 0))
+                    if (ImGui::MenuItem(Tr("Удалить связь"), nullptr, false, edge >= 0))
                         record([&] { neuron.RemoveConnection(edge); });
                 }
                 else
                 {
-                    ImGui::Text("Слой %d · нейрон %d", sourceLayer+1, sourceIndex+1);
+                    ImGui::Text(Tr("Слой %d · нейрон %d"), sourceLayer+1, sourceIndex+1);
                     ImGui::Separator();
                     const bool room = HasRoom(neuron, sourceLayer, counts, rules);
-                    if (ImGui::MenuItem("Добавить связь...", nullptr, false, room))
+                    if (ImGui::MenuItem(Tr("Добавить связь..."), nullptr, false, room))
                     {
                         view.linkSourceLayer = sourceLayer; view.linkSourceIndex = sourceIndex;
                     }
                     if (!room && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                         ImGui::SetTooltip(sourceLayer+1 == (int)counts.size() ?
-                            "Выходные нейроны не создают исходящих связей." : "Достигнут лимит связей этого типа нейрона.");
+                            Tr("Выходные нейроны не создают исходящих связей.") : Tr("Достигнут лимит связей этого типа нейрона."));
                     ImGui::Separator();
                     const bool editable = (int)neuron.type != 1 && (int)neuron.type != 2;
-                    if (ImGui::MenuItem("Случайный нейрон", nullptr, false, editable)) record([&] { neuron.SetRandom(); });
-                    if (ImGui::MenuItem("Обнулить нейрон", nullptr, false, editable)) record([&] { neuron.SetZero(); });
-                    if (ImGui::MenuItem("Удалить исходящие связи", nullptr, false, neuron.numConnections > 0))
+                    if (ImGui::MenuItem(Tr("Случайный нейрон"), nullptr, false, editable)) record([&] { neuron.SetRandom(); });
+                    if (ImGui::MenuItem(Tr("Обнулить нейрон"), nullptr, false, editable)) record([&] { neuron.SetZero(); });
+                    if (ImGui::MenuItem(Tr("Удалить исходящие связи"), nullptr, false, neuron.numConnections > 0))
                         record([&] { neuron.ClearConnections(); });
                 }
                 ImGui::Separator();
-                if (ImGui::MenuItem("Отменить", nullptr, false, history.CanUndo(version, sourceLayer, sourceIndex)))
+                if (ImGui::MenuItem(Tr("Отменить"), nullptr, false, history.CanUndo(version, sourceLayer, sourceIndex)))
                     history.Undo(version, sourceLayer, sourceIndex, neuron);
-                if (ImGui::MenuItem("Повторить", nullptr, false, history.CanRedo(version, sourceLayer, sourceIndex)))
+                if (ImGui::MenuItem(Tr("Повторить"), nullptr, false, history.CanRedo(version, sourceLayer, sourceIndex)))
                     history.Redo(version, sourceLayer, sourceIndex, neuron);
             }
             else
             {
-                if (ImGui::MenuItem("Вписать схему")) view.Fit();
-                ImGui::MenuItem("Только связи выбранного нейрона", nullptr, &view.selectedConnectionsOnly);
-                if (ImGui::MenuItem("Снять выделение")) view.ClearSelection();
+                if (ImGui::MenuItem(Tr("Вписать схему"))) view.Fit();
+                ImGui::MenuItem(Tr("Только связи выбранного нейрона"), nullptr, &view.selectedConnectionsOnly);
+                if (ImGui::MenuItem(Tr("Снять выделение"))) view.ClearSelection();
             }
             ImGui::EndPopup();
         }
@@ -191,12 +192,12 @@ struct BrainGraphEditor
                 auto& neuron = brain.allNeurons[sourceLayer][sourceIndex];
                 const int edge = Connection(neuron, targetLayer, targetIndex);
                 const bool allowed = adding ? CanConnect(neuron, sourceLayer, targetLayer, targetIndex, counts, rules) : edge >= 0;
-                ImGui::TextUnformatted(adding ? "Новая связь" : "Вес связи");
-                ImGui::Text("Слой %d · нейрон %d → слой %d · нейрон %d", sourceLayer+1, sourceIndex+1, targetLayer+1, targetIndex+1);
+                ImGui::TextUnformatted(adding ? Tr("Новая связь") : Tr("Вес связи"));
+                ImGui::Text(Tr("Слой %d · нейрон %d → слой %d · нейрон %d"), sourceLayer+1, sourceIndex+1, targetLayer+1, targetIndex+1);
                 ImGui::Separator();
                 ImGui::SetNextItemWidth(-1);
-                ImGui::SliderFloat("##ConnectionWeight", &draftWeight, rules.minWeight, rules.maxWeight, "Вес: %+.2f", ImGuiSliderFlags_AlwaysClamp);
-                ItemTooltip("Положительный вес усиливает сигнал, отрицательный — подавляет. Ctrl + клик — точный ввод.");
+                ImGui::SliderFloat("##ConnectionWeight", &draftWeight, rules.minWeight, rules.maxWeight, Tr("Вес: %+.2f"), ImGuiSliderFlags_AlwaysClamp);
+                ItemTooltip(Tr("Положительный вес усиливает сигнал, отрицательный — подавляет. Ctrl + клик — точный ввод."));
                 if (ImGui::Button("+1", ImVec2(64, 26))) draftWeight = 1;
                 ImGui::SameLine();
                 if (ImGui::Button("-1", ImVec2(64, 26))) draftWeight = -1;
@@ -204,10 +205,10 @@ struct BrainGraphEditor
                 if (ImGui::Button("0", ImVec2(64, 26))) draftWeight = 0;
                 using Weight = decltype(neuron.allConnections[0].weight);
                 const Weight native = NativeWeight<Weight>(draftWeight, rules);
-                ImGui::Text("Будет сохранён вес: %+.3f", native * rules.weightScale);
-                if (!allowed) ImGui::TextWrapped("Связь уже существует или больше недоступна.");
+                ImGui::Text(Tr("Будет сохранён вес: %+.3f"), native * rules.weightScale);
+                if (!allowed) ImGui::TextWrapped(Tr("Связь уже существует или больше недоступна."));
                 ImGui::BeginDisabled(!allowed || !std::isfinite(draftWeight));
-                if (ImGui::Button(adding ? "Добавить" : "Сохранить", ImVec2(120, 28)))
+                if (ImGui::Button(adding ? Tr("Добавить") : Tr("Сохранить"), ImVec2(120, 28)))
                 {
                     history.Record(version, sourceLayer, sourceIndex, neuron, [&] {
                         if (adding) neuron.AddConnection(targetLayer, targetIndex, native);
@@ -218,7 +219,7 @@ struct BrainGraphEditor
                 }
                 ImGui::EndDisabled();
                 ImGui::SameLine();
-                if (ImGui::Button("Отмена", ImVec2(120, 28))) { weightOpen = false; ImGui::CloseCurrentPopup(); }
+                if (ImGui::Button(Tr("Отмена"), ImVec2(120, 28))) { weightOpen = false; ImGui::CloseCurrentPopup(); }
             }
             ImGui::EndPopup();
         }

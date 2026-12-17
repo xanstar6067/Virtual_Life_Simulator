@@ -1,4 +1,5 @@
 
+#include "Language.h"
 #include "GUI.h"
 #include "UITheme.h"
 #include "BrainWindow.h"
@@ -17,6 +18,7 @@ void InitImGUI()
 	//io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
 	//Setup Dear ImGui style
+	vlsui::InitializeLanguages();
 	vlsui::InitializeThemePreferences();
 	vlsui::InitializeTheme();
 
@@ -59,29 +61,29 @@ void Main::DrawMainWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 135.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, InterfaceBorder * 1.0f });
 
-	ImGui::Begin("Главное", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Главное"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 		//FPS text 
-		ImGui::Text("шаги: %i", ticknum);
-		ImGui::Text("(интервал %i, тиков/с: %i, кадров/с: %i)", limit_interval, realTPS, realFPS);
-		ImGui::Text("Всего объектов: %i", field->GetNumObjects());
-		ImGui::Text("Всего ботов: %i", field->GetNumBots());
+		ImGui::Text(vlsui::Tr("шаги: %i"), ticknum);
+		ImGui::Text(vlsui::Tr("(интервал %i, тиков/с: %i, кадров/с: %i)"), limit_interval, realTPS, realFPS);
+		ImGui::Text(vlsui::Tr("Всего объектов: %i"), field->GetNumObjects());
+		ImGui::Text(vlsui::Tr("Всего ботов: %i"), field->GetNumBots());
 
 		//Show season name
 		/*
 		switch (season)
 		{
 		case summer:
-			ImGui::Text("Сезон: лето");
+			ImGui::Text(vlsui::Tr("Сезон: лето"));
 			break;
 		case autumn:
-			ImGui::Text("Сезон: осень");
+			ImGui::Text(vlsui::Tr("Сезон: осень"));
 			break;
 		case winter:
-			ImGui::Text("Сезон: зима");
+			ImGui::Text(vlsui::Tr("Сезон: зима"));
 			break;
 		case spring:
-			ImGui::Text("Сезон: весна");
+			ImGui::Text(vlsui::Tr("Сезон: весна"));
 			break;
 		}
 
@@ -89,10 +91,10 @@ void Main::DrawMainWindow()
 		ImGui::Text(" ( %i )", ChangeSeasonInterval - changeSeasonCounter);*/
 
 		//Neural net params and FOV x
-		ImGui::Text("Слоев: %i, нейронов: %i, сдвиг X: %i", NumNeuronLayers, NeuronsInLayer, field->renderX);
+		ImGui::Text(vlsui::Tr("Слоев: %i, нейронов: %i, сдвиг X: %i"), NumNeuronLayers, NeuronsInLayer, field->renderX);
 
 		//Simulation seed and unique id
-		ImGui::Text("Зерно: %i, id симуляции: %i", seed, id);
+		ImGui::Text(vlsui::Tr("Зерно: %i, id симуляции: %i"), seed, id);
 
 	}
 	ImGui::End();
@@ -105,21 +107,21 @@ void Main::DrawSystemWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 70.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 140.0f });
 
-	ImGui::Begin("Система", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Система"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
 	{
-		ImGui::TextColored(vlsui::Palette().diagnostic, "Платформа");
+		ImGui::TextColored(vlsui::Palette().diagnostic, vlsui::Tr("Платформа"));
 		ImGui::SameLine();
 		ImGui::Text(" %s", SDL_GetPlatform());
 
 		ImGui::SameLine();
 
-		ImGui::TextColored(vlsui::Palette().diagnostic, "Ядер процессора: %d", SDL_GetCPUCount());
+		ImGui::TextColored(vlsui::Palette().diagnostic, vlsui::Tr("Ядер процессора: %d"), SDL_GetCPUCount());
 
-		ImGui::TextColored(vlsui::Palette().diagnostic, "Память: %.2f ГБ", SDL_GetSystemRAM() / 1024.0f);
+		ImGui::TextColored(vlsui::Palette().diagnostic, vlsui::Tr("Память: %.2f ГБ"), SDL_GetSystemRAM() / 1024.0f);
 
 		ImGui::SameLine();
 
-		ImGui::Text(", потоков: %u", field->GetNumThreads());
+		ImGui::Text(vlsui::Tr(", потоков: %u"), field->GetNumThreads());
 	}
 	ImGui::End();
 }
@@ -130,20 +132,20 @@ void Main::DrawControlsWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 160.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 220.0f });
 
-	ImGui::Begin("Управление", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Управление"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
-		if (ImGui::Button((simulate) ? "Стоп" : "Старт", { 200, 25 }))
+		if (ImGui::Button((simulate) ? vlsui::Tr("Стоп") : vlsui::Tr("Старт"), { 200, 25 }))
 		{
 			Pause();
 		}
 
 		//Sliders
 		ImGui::PushItemWidth(200);
-		ImGui::SliderInt("лимит тиков", &limit_ticks_per_second, 0, GUI_Max_tps, "%d");
-		ImGui::SliderInt("лимит кадров", &limitFPS, 0, GUI_Max_fps, "%d");
+		ImGui::SliderInt(vlsui::Tr("лимит тиков"), &limit_ticks_per_second, 0, GUI_Max_tps, "%d");
+		ImGui::SliderInt(vlsui::Tr("лимит кадров"), &limitFPS, 0, GUI_Max_fps, "%d");
 
-		ImGui::SliderInt("энергия ФС", &(field->photosynthesisReward), 0, GUI_Max_food);
-		ImGui::SliderInt("кисть", &brushSize, GUI_Max_brush, 0, "%d");
+		ImGui::SliderInt(vlsui::Tr("энергия ФС"), &(field->photosynthesisReward), 0, GUI_Max_food);
+		ImGui::SliderInt(vlsui::Tr("кисть"), &brushSize, GUI_Max_brush, 0, "%d");
 	}
 	ImGui::End();
 }
@@ -154,21 +156,21 @@ void Main::DrawSelectionWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 150.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 390.0f });
 
-	ImGui::Begin("Выбор", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Выбор"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 		if (selectedObject)
 		{
 			if (field->ValidateObjectExistance(selectedObject))
 			{
 				//Object info
-				ImGui::Text("тип: бот	X: %i, Y: %i", selectedObject->x, selectedObject->y);
-				ImGui::Text("возраст: %i / %i", selectedObject->GetLifetime(), MaxBotLifetime);
-				ImGui::Text("энергия: %i (ФС: %i, охота: %i)", selectedObject->energy, ((Bot*)selectedObject)->GetEnergyFromPS(), ((Bot*)selectedObject)->GetEnergyFromKills());
+				ImGui::Text(vlsui::Tr("тип: бот  X: %i, Y: %i"), selectedObject->x, selectedObject->y);
+				ImGui::Text(vlsui::Tr("возраст: %i / %i"), selectedObject->GetLifetime(), MaxBotLifetime);
+				ImGui::Text(vlsui::Tr("энергия: %i (ФС: %i, охота: %i)"), selectedObject->energy, ((Bot*)selectedObject)->GetEnergyFromPS(), ((Bot*)selectedObject)->GetEnergyFromKills());
 
 				//Mutation markers
 				int m[NumberOfMutationMarkers];
 				memcpy(m, ((Bot*)selectedObject)->GetMarkers(), sizeof(m));
-				ImGui::Text("метки: {");
+				ImGui::Text(vlsui::Tr("метки: {"));
 
 				repeat(NumberOfMutationMarkers)
 				{
@@ -183,18 +185,18 @@ void Main::DrawSelectionWindow()
 				Uint8 c[3];
 
 				memcpy(c, ((Bot*)selectedObject)->GetColor(), sizeof(c));
-				ImGui::Text("цвет: {%i, %i, %i}", c[0], c[1], c[2]);
+				ImGui::Text(vlsui::Tr("цвет: {%i, %i, %i}"), c[0], c[1], c[2]);
 
 				ImGui::SameLine();
 				ImGui::TextColored(ImVec4(((c[0] * 1.0f) / 255.0f), ((c[1] * 1.0f) / 255.0f), ((c[2] * 1.0f) / 255.0f), 1.0f), "*****");
 
 				ImGui::SameLine();
-				if (ImGui::Button("Новый", { 55, 20 }))
+				if (ImGui::Button(vlsui::Tr("Новый"), { 55, 20 }))
 				{
 					field->RepaintBot((Bot*)selectedObject, Bot::GetRandomColor(), 1);
 				}
 
-				if (ImGui::Button("Показать мозг", { 120, 25 }))
+				if (ImGui::Button(vlsui::Tr("Показать мозг"), { 120, 25 }))
 				{
 					showBrain = !showBrain;
 				}
@@ -214,11 +216,11 @@ void Main::DrawRenderWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 140.0f});
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 550.0f });
 
-	ImGui::Begin("Вид", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Вид"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 		ImGui::BeginGroup();
 
-		ImGui::Text("Режим:");
+		ImGui::Text(vlsui::Tr("Режим:"));
 
 		if (ImGui::BeginTable("##RenderModes", 2))
 		{
@@ -227,15 +229,15 @@ void Main::DrawRenderWindow()
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::RadioButton("Обычный", (int*)&renderType, 0);
+			ImGui::RadioButton(vlsui::Tr("Обычный"), (int*)&renderType, 0);
 			ImGui::TableSetColumnIndex(1);
-			ImGui::RadioButton("Охота", (int*)&renderType, 1);
+			ImGui::RadioButton(vlsui::Tr("Охота"), (int*)&renderType, 1);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::RadioButton("Энергия", (int*)&renderType, 2);
+			ImGui::RadioButton(vlsui::Tr("Энергия"), (int*)&renderType, 2);
 			ImGui::TableSetColumnIndex(1);
-			ImGui::RadioButton("Без отрис.", (int*)&renderType, 3);
+			ImGui::RadioButton(vlsui::Tr("Без отрис."), (int*)&renderType, 3);
 
 			ImGui::EndTable();
 		}
@@ -251,7 +253,7 @@ void Main::DrawConsoleWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 120.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 700.0f});
 
-	ImGui::Begin("Журнал", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Журнал"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 		ImGui::PushStyleColor(ImGuiCol_ChildBg, vlsui::Palette().logBackground);
 
@@ -275,7 +277,7 @@ void Main::DrawMouseFunctionWindow()
 	ImGui::SetNextWindowSize({ GUIWindowWidth * 1.0f, 130.0f});
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 830.0f });
 
-	ImGui::Begin("Действие мыши", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Действие мыши"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 		ImGui::BeginGroup();
 
@@ -286,19 +288,19 @@ void Main::DrawMouseFunctionWindow()
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::RadioButton("Выбрать", (int*)&mouseFunc, 0);
+			ImGui::RadioButton(vlsui::Tr("Выбрать"), (int*)&mouseFunc, 0);
 			ImGui::TableSetColumnIndex(1);
-			ImGui::RadioButton("Удалить", (int*)&mouseFunc, 1);
+			ImGui::RadioButton(vlsui::Tr("Удалить"), (int*)&mouseFunc, 1);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::RadioButton("Камень", (int*)&mouseFunc, 2);
+			ImGui::RadioButton(vlsui::Tr("Камень"), (int*)&mouseFunc, 2);
 			ImGui::TableSetColumnIndex(1);
-			ImGui::RadioButton("Из файла", (int*)&mouseFunc, 3);
+			ImGui::RadioButton(vlsui::Tr("Из файла"), (int*)&mouseFunc, 3);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::RadioButton("Мутировать", (int*)&mouseFunc, 4);
+			ImGui::RadioButton(vlsui::Tr("Мутировать"), (int*)&mouseFunc, 4);
 
 			ImGui::EndTable();
 		}
@@ -314,12 +316,12 @@ void Main::DrawAdditionalsWindow()
 	ImGui::SetNextWindowSize({ 320.0f, 115.0f });
 	ImGui::SetNextWindowPos({ (2 * FieldX + FieldWidth) * 1.0f, 945.0f });
 
-	ImGui::Begin("Окна", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+	ImGui::Begin(vlsui::Tr("Окна"), NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
 	{
 
 		const ImVec2 windowButtonSize = { 92, 28 };
 
-		if (ImGui::Button("Файлы", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("Файлы"), windowButtonSize))
 		{
 			LoadFilenames();
 
@@ -327,31 +329,31 @@ void Main::DrawAdditionalsWindow()
 		}
 		ImGui::SameLine();
 
-		if (ImGui::Button("Инструменты", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("Инструменты"), windowButtonSize))
 		{
 			showDangerous = !showDangerous;
 		}
 		ImGui::SameLine();
 
-		if (ImGui::Button("Среда", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("Среда"), windowButtonSize))
 		{
 			showAdaptation = !showAdaptation;
 		}
 
-		if (ImGui::Button("График", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("График"), windowButtonSize))
 		{
 			showChart = !showChart;
 		}
 		ImGui::SameLine();
 
-		if (ImGui::Button("Инфо", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("Инфо"), windowButtonSize))
 		{
 			showInfo = !showInfo;
 		}
 
 		ImGui::SameLine();
 
-		if (ImGui::Button("Выход", windowButtonSize))
+		if (ImGui::Button(vlsui::Tr("Выход"), windowButtonSize))
 		{
 			showExitConfirm = true;
 		}
@@ -415,24 +417,24 @@ void Main::DrawSidePanelWindow()
 	vlsui::BeginWorkspaceWindow("##WorkspaceInspector", layout.inspector);
 	if (ImGui::BeginTabBar("##InspectorTabs"))
 	{
-		if (ImGui::BeginTabItem("Организм", nullptr,
+		if (ImGui::BeginTabItem(vlsui::Tr("Организм"), nullptr,
 								revealSelection ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None))
 		{
 			ImGui::BeginChild("##OrganismInspectorContent", ImVec2(0.0f, 0.0f), false);
-			vlsui::SectionTitle("Выбранный объект");
+			vlsui::SectionTitle(vlsui::Tr("Выбранный объект"));
 			if (selectedObject && field->ValidateObjectExistance(selectedObject))
 			{
 				auto* selectedBot = (Bot*)selectedObject;
 				vlsui::DrawFeedingTitle(selectedBot->GetEnergyFromPS(), selectedBot->GetEnergyFromKills(),
 					selectedBot->GetEnergyFromOrganics());
-				ImGui::Text("Бот  •  X %i  •  Y %i", selectedObject->x, selectedObject->y);
-				ImGui::Text("Возраст: %i / %i", selectedObject->GetLifetime(), MaxBotLifetime);
-				ImGui::Text("Энергия: %i / %i", selectedObject->energy, MaxPossibleEnergyForABot);
+				ImGui::Text(vlsui::Tr("Бот  •  X %i  •  Y %i"), selectedObject->x, selectedObject->y);
+				ImGui::Text(vlsui::Tr("Возраст: %i / %i"), selectedObject->GetLifetime(), MaxBotLifetime);
+				ImGui::Text(vlsui::Tr("Энергия: %i / %i"), selectedObject->energy, MaxPossibleEnergyForABot);
 				vlsui::DrawLevel((float)selectedObject->energy / MaxPossibleEnergyForABot);
 				vlsui::DrawFeedingSources(selectedBot->GetEnergyFromPS(), selectedBot->GetEnergyFromKills(),
 					selectedBot->GetEnergyFromOrganics());
 
-				ImGui::TextDisabled("Метки родства");
+				ImGui::TextDisabled(vlsui::Tr("Метки родства"));
 				for (int i = 0; i < NumberOfMutationMarkers; ++i)
 				{
 					if (i)
@@ -445,13 +447,13 @@ void Main::DrawSidePanelWindow()
 								   ImVec4(color[0] / 255.0f, color[1] / 255.0f, color[2] / 255.0f, 1.0f),
 								   ImGuiColorEditFlags_NoTooltip, ImVec2(28.0f, 28.0f));
 				ImGui::SameLine();
-				if (vlsui::PanelButton("Цвет линии", ImVec2(130.0f, 28.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Цвет линии"), ImVec2(130.0f, 28.0f)))
 				{
 					field->RepaintBot((Bot *)selectedObject, Bot::GetRandomColor(), 1);
 				}
-				vlsui::ItemTooltip("Перекрасить выбранного бота и его близких родственников в случайный цвет.");
+				vlsui::ItemTooltip(vlsui::Tr("Перекрасить выбранного бота и его близких родственников в случайный цвет."));
 				ImGui::SameLine();
-				if (vlsui::PanelButton("Мозг", ImVec2(-1.0f, 28.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Мозг"), ImVec2(-1.0f, 28.0f)))
 				{
 					showBrain = !showBrain;
 				}
@@ -462,152 +464,153 @@ void Main::DrawSidePanelWindow()
 				{
 					Deselect();
 				}
-				ImGui::TextDisabled("Ничего не выбрано.");
-				ImGui::TextWrapped("Выберите инструмент «Выбор» справа и нажмите на бота в мире.");
+				ImGui::TextDisabled(vlsui::Tr("Ничего не выбрано."));
+				ImGui::TextWrapped(vlsui::Tr("Выберите инструмент «Выбор» справа и нажмите на бота в мире."));
 			}
 
 			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		revealSelection = false;
-		if (ImGui::BeginTabItem("Среда"))
+		if (ImGui::BeginTabItem(vlsui::Tr("Среда")))
 		{
 			ImGui::BeginChild("##EnvironmentInspectorContent", ImVec2(0.0f, 0.0f), false);
 
-			vlsui::SectionTitle("Условия мира");
-			ImGui::TextDisabled("Уровень океана");
+			vlsui::SectionTitle(vlsui::Tr("Условия мира"));
+			ImGui::TextDisabled(vlsui::Tr("Уровень океана"));
 			ImGui::SetNextItemWidth(-1.0f);
-			ImGui::SliderInt("##InspectorOcean", &field->params.oceanLevel, 0, FieldCellsHeight, "%d клеток");
-			ImGui::TextDisabled("Уровень ила / грязи");
+			ImGui::SliderInt("##InspectorOcean", &field->params.oceanLevel, 0, FieldCellsHeight, vlsui::Tr("%d клеток"));
+			ImGui::TextDisabled(vlsui::Tr("Уровень ила / грязи"));
 			ImGui::SetNextItemWidth(-1.0f);
-			ImGui::SliderInt("##InspectorMud", &field->params.mudLevel, 0, FieldCellsHeight, "%d клеток");
-			ImGui::TextDisabled("Энергия фотосинтеза");
+			ImGui::SliderInt("##InspectorMud", &field->params.mudLevel, 0, FieldCellsHeight, vlsui::Tr("%d клеток"));
+			ImGui::TextDisabled(vlsui::Tr("Энергия фотосинтеза"));
 			ImGui::SetNextItemWidth(-1.0f);
 			ImGui::SliderInt("##InspectorPS", &field->photosynthesisReward, 0, GUI_Max_food, "%d");
-			ImGui::Checkbox("Появление яблок", &field->params.spawnApples);
-			if (vlsui::PanelButton("Все условия среды", ImVec2(-1.0f, 34.0f)))
+			ImGui::Checkbox(vlsui::Tr("Появление яблок"), &field->params.spawnApples);
+			if (vlsui::PanelButton(vlsui::Tr("Все условия среды"), ImVec2(-1.0f, 34.0f)))
 				showAdaptation = true;
-			vlsui::ItemTooltip("C · ограничения размножения, отбор, органика и остальные условия");
-			vlsui::SectionTitle("Отрисовка");
-			ImGui::TextDisabled("Лимит кадров в секунду");
+			vlsui::ItemTooltip(vlsui::Tr("C · ограничения размножения, отбор, органика и остальные условия"));
+			vlsui::SectionTitle(vlsui::Tr("Отрисовка"));
+			ImGui::TextDisabled(vlsui::Tr("Лимит кадров в секунду"));
 			ImGui::SetNextItemWidth(-1.0f);
-			ImGui::SliderInt("##InspectorFPS", &limitFPS, 0, GUI_Max_fps, "%d кадров/с");
-			ImGui::TextWrapped("0 — без ограничения. Режимы просмотра и отключение отрисовки находятся на нижней панели.");
+			ImGui::SliderInt("##InspectorFPS", &limitFPS, 0, GUI_Max_fps, vlsui::Tr("%d кадров/с"));
+			ImGui::TextWrapped(vlsui::Tr("0 — без ограничения. Режимы просмотра и отключение отрисовки находятся на нижней панели."));
 
 			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
-		if (ImGui::BeginTabItem("Мир"))
+		if (ImGui::BeginTabItem(vlsui::Tr("Мир")))
 		{
 			ImGui::BeginChild("##WorldInspectorContent", ImVec2(0.0f, 0.0f), false);
-			vlsui::SectionTitle("Состояние мира");
+			vlsui::SectionTitle(vlsui::Tr("Состояние мира"));
 			if (ImGui::BeginTable("##ClassicMetrics", 2, ImGuiTableFlags_SizingStretchSame))
 			{
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				ImGui::TextDisabled("Шаг");
+				ImGui::TextDisabled(vlsui::Tr("Шаг"));
 				ImGui::Text("%u", ticknum);
 				ImGui::TableSetColumnIndex(1);
-				ImGui::TextDisabled("Скорость");
+				ImGui::TextDisabled(vlsui::Tr("Скорость"));
 				ImGui::Text("%u TPS / %u FPS", realTPS, realFPS);
 
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				ImGui::TextDisabled("Объекты");
+				ImGui::TextDisabled(vlsui::Tr("Объекты"));
 				ImGui::Text("%i", displayedObjects);
 				ImGui::TableSetColumnIndex(1);
-				ImGui::TextDisabled("Боты");
+				ImGui::TextDisabled(vlsui::Tr("Боты"));
 				ImGui::Text("%i", displayedBots);
 				ImGui::EndTable();
 			}
 
-			vlsui::SectionTitle("Быстрые действия");
+			vlsui::SectionTitle(vlsui::Tr("Быстрые действия"));
 			float actionWidth = vlsui::HalfWidth();
-			if (vlsui::PanelButton("Стена", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton(vlsui::Tr("Стена"), ImVec2(actionWidth, 34.0f)))
 			{
 				PlaceWorldWall();
 			}
-			vlsui::ItemTooltip("Вертикальная стена в X=0 (F2)");
+			vlsui::ItemTooltip(vlsui::Tr("Вертикальная стена в X=0 (F2)"));
 			ImGui::SameLine();
-			if (vlsui::PanelButton("Органика", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton(vlsui::Tr("Органика"), ImVec2(actionWidth, 34.0f)))
 			{
 				DropWorldOrganics();
 			}
-			vlsui::ItemTooltip("Насыпать органику в верхней части мира (F3)");
+			vlsui::ItemTooltip(vlsui::Tr("Насыпать органику в верхней части мира (F3)"));
 
-			vlsui::SectionTitle("Быстрое сохранение", "отдельный слот Classic");
-			if (vlsui::PanelButton("Сохранить F5", ImVec2(actionWidth, 34.0f)))
+			vlsui::SectionTitle(vlsui::Tr("Быстрое сохранение"), vlsui::Tr("отдельный слот Classic"));
+			if (vlsui::PanelButton(vlsui::Tr("Сохранить F5"), ImVec2(actionWidth, 34.0f)))
 			{
 				QuickSaveWorld();
 			}
-			vlsui::ItemTooltip("F5 — перезаписывает быстрый слот Classic");
+			vlsui::ItemTooltip(vlsui::Tr("F5 — перезаписывает быстрый слот Classic"));
 			ImGui::SameLine();
 			const bool hasClassicQuickSave = std::filesystem::exists(QuicksaveFilename);
 			ImGui::BeginDisabled(!hasClassicQuickSave);
-			if (vlsui::PanelButton("Загрузить F9", ImVec2(actionWidth, 34.0f)))
+			if (vlsui::PanelButton(vlsui::Tr("Загрузить F9"), ImVec2(actionWidth, 34.0f)))
 			{
 				QuickLoadWorld();
 			}
 			ImGui::EndDisabled();
-			vlsui::ItemTooltip(hasClassicQuickSave ? "F9 — заменяет текущий мир быстрым сохранением"
-												   : "Быстрое сохранение Classic еще не создано");
+			vlsui::ItemTooltip(hasClassicQuickSave ? vlsui::Tr("F9 — заменяет текущий мир быстрым сохранением")
+												   : vlsui::Tr("Быстрое сохранение Classic еще не создано"));
 
-			if (ImGui::CollapsingHeader("Техническая информация"))
+			if (ImGui::CollapsingHeader(vlsui::Tr("Техническая информация")))
 			{
-				ImGui::Text("Платформа: %s", SDL_GetPlatform());
-				ImGui::Text("Процессоры: %d", SDL_GetCPUCount());
-				ImGui::Text("Память: %.2f ГБ", SDL_GetSystemRAM() / 1024.0f);
-				ImGui::Text("Потоки симуляции: %u", field->GetNumThreads());
+				ImGui::Text(vlsui::Tr("Платформа: %s"), SDL_GetPlatform());
+				ImGui::Text(vlsui::Tr("Процессоры: %d"), SDL_GetCPUCount());
+				ImGui::Text(vlsui::Tr("Память: %.2f ГБ"), SDL_GetSystemRAM() / 1024.0f);
+				ImGui::Text(vlsui::Tr("Потоки симуляции: %u"), field->GetNumThreads());
 				ImGui::TextDisabled("Seed %i  •  ID %i", seed, id);
-				ImGui::TextDisabled("Слоев %i  •  нейронов %i", NumNeuronLayers, NeuronsInLayer);
+				ImGui::TextDisabled(vlsui::Tr("Слоев %i  •  нейронов %i"), NumNeuronLayers, NeuronsInLayer);
 			}
 
 			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
-		if (ImGui::BeginTabItem("Ещё"))
+		if (ImGui::BeginTabItem(vlsui::Tr("Ещё")))
 		{
 			ImGui::BeginChild("##WindowsInspectorContent", ImVec2(0.0f, 0.0f), false);
+			vlsui::DrawLanguageMenu();
 			vlsui::DrawThemeMenu();
-			vlsui::SectionTitle("Окна");
+			vlsui::SectionTitle(vlsui::Tr("Окна"));
 			if (ImGui::BeginTable("##ClassicWindows", 2, ImGuiTableFlags_SizingStretchSame))
 			{
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (vlsui::PanelButton("Сохранения", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Сохранения"), ImVec2(-1.0f, 34.0f)))
 				{
 					LoadFilenames();
 					showSaveLoad = !showSaveLoad;
 				}
 				ImGui::TableSetColumnIndex(1);
-				if (vlsui::PanelButton("Инструменты", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Инструменты"), ImVec2(-1.0f, 34.0f)))
 					showDangerous = !showDangerous;
 
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (vlsui::PanelButton("Среда", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Среда"), ImVec2(-1.0f, 34.0f)))
 					showAdaptation = !showAdaptation;
 				ImGui::TableSetColumnIndex(1);
-				if (vlsui::PanelButton("График", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("График"), ImVec2(-1.0f, 34.0f)))
 					showChart = !showChart;
 
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				if (vlsui::PanelButton("Справка", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Справка"), ImVec2(-1.0f, 34.0f)))
 					showInfo = !showInfo;
 				ImGui::TableSetColumnIndex(1);
-				if (vlsui::PanelButton("Выход", ImVec2(-1.0f, 34.0f)))
+				if (vlsui::PanelButton(vlsui::Tr("Выход"), ImVec2(-1.0f, 34.0f)))
 					showExitConfirm = true;
 				ImGui::EndTable();
 			}
 
-			vlsui::SectionTitle("Режим симуляции");
-			if (vlsui::ColoredButton("Перейти в CyberBiology3", ImVec2(-1.0f, 36.0f), vlsui::Accent()))
+			vlsui::SectionTitle(vlsui::Tr("Режим симуляции"));
+			if (vlsui::ColoredButton(vlsui::Tr("Перейти в CyberBiology3"), ImVec2(-1.0f, 36.0f), vlsui::Accent()))
 			{
 				RequestSimulationMode(SimulationMode::CyberBiology3);
 			}
 
-			if (ImGui::CollapsingHeader("Журнал"))
+			if (ImGui::CollapsingHeader(vlsui::Tr("Журнал")))
 			{
 				ImGui::BeginChild("##ClassicLog", ImVec2(0.0f, 100.0f), true);
 				ImGui::TextUnformatted(logText.Buf.Data);
@@ -715,14 +718,14 @@ void Main::DrawSaveLoadWindow()
 	ImGui::SetNextWindowBgAlpha(1.0f);
 	vlsui::PrepareToolWindow(ImVec2(860.0f, 600.0f), ImVec2(680.0f, 480.0f));
 
-	vlsui::BeginToolWindow("Сохранения и загрузка", &showSaveLoad);
+	vlsui::BeginToolWindow(vlsui::Tr("Сохранения и загрузка"), &showSaveLoad);
 	{
 		ImGui::TextColored(vlsui::Accent(), "CLASSIC");
 		ImGui::SameLine();
 		ImGui::TextDisabled("/ SavedObjects");
-		ImGui::TextDisabled("Сохранения этого режима отделены от CyberBiology3 и используют собственный быстрый слот.");
+		ImGui::TextDisabled(vlsui::Tr("Сохранения этого режима отделены от CyberBiology3 и используют собственный быстрый слот."));
 
-		vlsui::SectionTitle("Новое сохранение", "пустое имя создаст имя по дате и времени");
+		vlsui::SectionTitle(vlsui::Tr("Новое сохранение"), vlsui::Tr("пустое имя создаст имя по дате и времени"));
 		bool newNameInputActive = false;
 		const bool canSaveBot = selectedObject && field->ValidateObjectExistance(selectedObject);
 
@@ -734,34 +737,34 @@ void Main::DrawSaveLoadWindow()
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 			ImGui::SetNextItemWidth(-1.0f);
-			ImGui::InputTextWithHint("##ClassicNewSaveName", "Имя нового сохранения", newSaveFileName, sizeof(newSaveFileName));
+			ImGui::InputTextWithHint("##ClassicNewSaveName", vlsui::Tr("Имя нового сохранения"), newSaveFileName, sizeof(newSaveFileName));
 			newNameInputActive = ImGui::IsItemActive();
 
 			ImGui::TableSetColumnIndex(1);
-			if (vlsui::ColoredButton("Сохранить мир", ImVec2(-1.0f, 34.0f), vlsui::Accent()))
+			if (vlsui::ColoredButton(vlsui::Tr("Сохранить мир"), ImVec2(-1.0f, 34.0f), vlsui::Accent()))
 			{
 				SaveWorldToNamedFile();
 			}
 
 			ImGui::TableSetColumnIndex(2);
 			ImGui::BeginDisabled(!canSaveBot);
-			if (ImGui::Button("Сохранить бота", ImVec2(-1.0f, 34.0f)))
+			if (ImGui::Button(vlsui::Tr("Сохранить бота"), ImVec2(-1.0f, 34.0f)))
 			{
 				SaveSelectedObjectToNamedFile();
 			}
 			ImGui::EndDisabled();
-			vlsui::ItemTooltip(canSaveBot ? "Сохранить выбранного бота" : "Сначала выберите бота в мире");
+			vlsui::ItemTooltip(canSaveBot ? vlsui::Tr("Сохранить выбранного бота") : vlsui::Tr("Сначала выберите бота в мире"));
 			ImGui::EndTable();
 		}
 
-		vlsui::SectionTitle("Библиотека сохранений");
-		if (vlsui::ModeButton("Миры", !showBotSaves, ImVec2(110, 30)))
+		vlsui::SectionTitle(vlsui::Tr("Библиотека сохранений"));
+		if (vlsui::ModeButton(vlsui::Tr("Миры"), !showBotSaves, ImVec2(110, 30)))
 		{
 			if (showBotSaves) SelectFile(-1);
 			showBotSaves = false;
 		}
 		ImGui::SameLine();
-		if (vlsui::ModeButton("Боты", showBotSaves, ImVec2(110, 30)))
+		if (vlsui::ModeButton(vlsui::Tr("Боты"), showBotSaves, ImVec2(110, 30)))
 		{
 			if (!showBotSaves) SelectFile(-1);
 			showBotSaves = true;
@@ -769,11 +772,11 @@ void Main::DrawSaveLoadWindow()
 		int visibleFiles = 0;
 		for (const auto& file : allFilenames)
 			if (showBotSaves ? file.fileType == "бот" : file.isWorld) ++visibleFiles;
-		ImGui::TextDisabled("Файлов: %d", visibleFiles);
+		ImGui::TextDisabled(vlsui::Tr("Файлов: %d"), visibleFiles);
 		ImGui::SameLine();
 		const float refreshWidth = 105.0f;
 		ImGui::SetCursorPosX(ImGui::GetWindowContentRegionMax().x - refreshWidth);
-		if (ImGui::Button("Обновить", ImVec2(refreshWidth, 0.0f)))
+		if (ImGui::Button(vlsui::Tr("Обновить"), ImVec2(refreshWidth, 0.0f)))
 		{
 			LoadFilenames();
 		}
@@ -786,17 +789,17 @@ void Main::DrawSaveLoadWindow()
 			ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
 			ImGuiTableFlags_Resizable, ImVec2(0.0f, fileTableHeight)))
 		{
-			ImGui::TableSetupColumn("Имя", ImGuiTableColumnFlags_WidthStretch);
-			ImGui::TableSetupColumn("Размер", ImGuiTableColumnFlags_WidthFixed, 70.0f);
-			ImGui::TableSetupColumn("Режим", ImGuiTableColumnFlags_WidthFixed, 130.0f);
-			ImGui::TableSetupColumn("Дата", ImGuiTableColumnFlags_WidthFixed, 125.0f);
+			ImGui::TableSetupColumn(vlsui::Tr("Имя"), ImGuiTableColumnFlags_WidthStretch);
+			ImGui::TableSetupColumn(vlsui::Tr("Размер"), ImGuiTableColumnFlags_WidthFixed, 70.0f);
+			ImGui::TableSetupColumn(vlsui::Tr("Режим"), ImGuiTableColumnFlags_WidthFixed, 130.0f);
+			ImGui::TableSetupColumn(vlsui::Tr("Дата"), ImGuiTableColumnFlags_WidthFixed, 125.0f);
 			ImGui::TableHeadersRow();
 
 			if (visibleFiles == 0)
 			{
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				ImGui::TextDisabled(showBotSaves ? "Сохранённых ботов пока нет" : "Сохранённых миров пока нет");
+				ImGui::TextDisabled(showBotSaves ? vlsui::Tr("Сохранённых ботов пока нет") : vlsui::Tr("Сохранённых миров пока нет"));
 			}
 
 			for (int i = 0; i < allFilenames.size(); ++i)
@@ -823,13 +826,13 @@ void Main::DrawSaveLoadWindow()
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
 				ImGui::AlignTextToFramePadding();
-				ImGui::TextUnformatted("Имя файла");
+				ImGui::TextUnformatted(vlsui::Tr("Имя файла"));
 				ImGui::TableSetColumnIndex(1);
 				ImGui::SetNextItemWidth(-1.0f);
 				ImGui::InputText("##RenameFileName", renameFileName, sizeof(renameFileName));
 				renameInputActive = ImGui::IsItemActive();
 				ImGui::TableSetColumnIndex(2);
-				if (ImGui::Button("Переименовать", ImVec2(-1.0f, 0.0f)))
+				if (ImGui::Button(vlsui::Tr("Переименовать"), ImVec2(-1.0f, 0.0f)))
 				{
 					RenameSelectedFile();
 				}
@@ -838,7 +841,7 @@ void Main::DrawSaveLoadWindow()
 		}
 		else
 		{
-			ImGui::TextDisabled("Выберите сохранение, чтобы загрузить, переименовать или удалить его.");
+			ImGui::TextDisabled(vlsui::Tr("Выберите сохранение, чтобы загрузить, переименовать или удалить его."));
 		}
 
 		saveFileNameInputActive = newNameInputActive || renameInputActive;
@@ -846,7 +849,7 @@ void Main::DrawSaveLoadWindow()
 
 		if (selectedFile && !canLoadSelected)
 		{
-			ImGui::TextColored(vlsui::Warning(), "Файл создан в другом или устаревшем режиме и не может быть загружен в Classic.");
+			ImGui::TextColored(vlsui::Warning(), vlsui::Tr("Файл создан в другом или устаревшем режиме и не может быть загружен в Classic."));
 		}
 
 		if (ImGui::BeginTable("##ClassicFileActions", 2, ImGuiTableFlags_SizingStretchSame))
@@ -855,7 +858,7 @@ void Main::DrawSaveLoadWindow()
 			ImGui::TableSetColumnIndex(0);
 			ImGui::BeginDisabled(!canLoadSelected);
 			const char* loadLabel = showBotSaves
-				? (selectedObject ? "Заменить выбранного бота…" : "Загрузить бота") : "Загрузить мир…";
+				? (selectedObject ? vlsui::Tr("Заменить выбранного бота…") : vlsui::Tr("Загрузить бота")) : vlsui::Tr("Загрузить мир…");
 			if (vlsui::ColoredButton(loadLabel, ImVec2(-1.0f, 34.0f), vlsui::Accent()))
 			{
 				if (selectedFile->isWorld)
@@ -894,19 +897,19 @@ void Main::DrawSaveLoadWindow()
 								revealSelection = true;
 								field->TrackObject(selectedObject);
 								showFirstPopulationHint = false;
-								LogPrint("Объект загружен\r\n");
+								LogPrint(vlsui::Tr("Объект загружен\r\n"));
 							}
 							else
 							{
 								delete loadedObject;
-								LogPrint("Ошибка загрузки объекта: клетка занята или вне поля\r\n", false, true);
+								LogPrint(vlsui::Tr("Ошибка загрузки объекта: клетка занята или вне поля\r\n"), false, true);
 							}
 						}
 						else
-							LogPrint("Ошибка загрузки объекта\r\n", false, true);
+							LogPrint(vlsui::Tr("Ошибка загрузки объекта\r\n"), false, true);
 					};
 					if (selectedObject && field->ValidateObjectExistance(selectedObject))
-						feedback.Confirm("Заменить выбранного бота?", "Выбранный бот будет удалён и заменён ботом из файла. Для размещения копий на пустых клетках используйте инструмент «Из файла».", loadBot);
+						feedback.Confirm(vlsui::Tr("Заменить выбранного бота?"), vlsui::Tr("Выбранный бот будет удалён и заменён ботом из файла. Для размещения копий на пустых клетках используйте инструмент «Из файла»."), loadBot);
 					else
 						loadBot();
 				}
@@ -915,7 +918,7 @@ void Main::DrawSaveLoadWindow()
 
 			ImGui::TableSetColumnIndex(1);
 			ImGui::BeginDisabled(!selectedFile);
-			if (ImGui::Button("Удалить в корзину", ImVec2(-1.0f, 34.0f)))
+			if (ImGui::Button(vlsui::Tr("Удалить в корзину"), ImVec2(-1.0f, 34.0f)))
 			{
 				DeleteSelectedFile();
 			}
@@ -930,29 +933,29 @@ void Main::DrawDangerousWindow()
 {
     if (!showDangerous) return;
     vlsui::PrepareToolWindow(ImVec2(460, 240), ImVec2(340, 200));
-    vlsui::BeginToolWindow("Инструменты", &showDangerous);
-    ImGui::TextWrapped("Эти действия меняют весь мир. Перед выполнением появится подтверждение.");
-    if (vlsui::ColoredButton("Очистить мир…", ImVec2(-1, 36), vlsui::Palette().danger))
-        feedback.Confirm("Очистить мир?", "Будут удалены все объекты, обнулено время и очищена история графиков. Условия среды сохранятся.", [this] {
+    vlsui::BeginToolWindow(vlsui::Tr("Инструменты"), &showDangerous);
+    ImGui::TextWrapped(vlsui::Tr("Эти действия меняют весь мир. Перед выполнением появится подтверждение."));
+    if (vlsui::ColoredButton(vlsui::Tr("Очистить мир…"), ImVec2(-1, 36), vlsui::Palette().danger))
+        feedback.Confirm(vlsui::Tr("Очистить мир?"), vlsui::Tr("Будут удалены все объекты, обнулено время и очищена история графиков. Условия среды сохранятся."), [this] {
             ClearWorld();
-            LogPrint("Мир очищен\r\n");
+            LogPrint(vlsui::Tr("Мир очищен\r\n"));
         });
-    if (ImGui::Button("Удалить всех ботов…", ImVec2(-1, 36)))
-        feedback.Confirm("Удалить всех ботов?", "Все живые боты будут удалены без превращения в органику. Камни и пища останутся.", [this] {
+    if (ImGui::Button(vlsui::Tr("Удалить всех ботов…"), ImVec2(-1, 36)))
+        feedback.Confirm(vlsui::Tr("Удалить всех ботов?"), vlsui::Tr("Все живые боты будут удалены без превращения в органику. Камни и пища останутся."), [this] {
             Deselect();
             for (int x = 0; x < FieldCellsWidth; ++x)
                 for (int y = 0; y < FieldCellsHeight; ++y)
                     if (auto* o = field->GetObjectLocalCoords(x, y); o && o->type == bot)
                         field->RemoveObject(x, y);
-            RecordChartSample(true, "Боты удалены вручную");
-            LogPrint("Все боты удалены\r\n");
+            RecordChartSample(true, vlsui::Tr("Боты удалены вручную"));
+            LogPrint(vlsui::Tr("Все боты удалены\r\n"));
         });
-    if (ImGui::Button("Обнулить время…", ImVec2(-1, 36)))
-        feedback.Confirm("Обнулить время?", "Счётчик тиков начнётся с нуля, история графиков будет очищена. Объекты и их возраст сохранятся.", [this] {
+    if (ImGui::Button(vlsui::Tr("Обнулить время…"), ImVec2(-1, 36)))
+        feedback.Confirm(vlsui::Tr("Обнулить время?"), vlsui::Tr("Счётчик тиков начнётся с нуля, история графиков будет очищена. Объекты и их возраст сохранятся."), [this] {
             ticknum = 0;
             chart.ClearChart();
-            RecordChartSample(true, "Время обнулено");
-            LogPrint("Время обнулено, начата новая история графиков\r\n");
+            RecordChartSample(true, vlsui::Tr("Время обнулено"));
+            LogPrint(vlsui::Tr("Время обнулено, начата новая история графиков\r\n"));
         });
     ImGui::End();
 }
@@ -961,54 +964,54 @@ void Main::DrawAdaptationWindow()
 {
     if (!showAdaptation) return;
     vlsui::PrepareToolWindow(ImVec2(620, 720), ImVec2(460, 460));
-    vlsui::BeginToolWindow("Условия среды", &showAdaptation);
-    ImGui::TextWrapped("Изменения действуют сразу. Вероятности: 0 %% — правило отключено, 100 %% — срабатывает при каждой проверке.");
-    ImGui::TextWrapped("Наведите на настройку для пояснения. Ctrl + щелчок по шкале — точный ввод.");
+    vlsui::BeginToolWindow(vlsui::Tr("Условия среды"), &showAdaptation);
+    ImGui::TextWrapped(vlsui::Tr("Изменения действуют сразу. Вероятности: 0 %% — правило отключено, 100 %% — срабатывает при каждой проверке."));
+    ImGui::TextWrapped(vlsui::Tr("Наведите на настройку для пояснения. Ctrl + щелчок по шкале — точный ввод."));
     auto& p = field->params;
-    if (ImGui::CollapsingHeader("Отбор по движению"))
+    if (ImGui::CollapsingHeader(vlsui::Tr("Отбор по движению")))
     {
-        vlsui::ProbabilitySlider("Гибель без движения вправо в воде", &p.adaptation_DeathChance_Winds,
-            "При проверке в воде бот может погибнуть, если за период ни разу не увеличил координату X.");
-        vlsui::IntegerSetting("Период проверки движения вправо", &p.adaptation_StepsNum_Winds, 0, 20, "%d + 1 тиков в воде",
-            "Проверка выполняется через значение + 1 тиков пребывания в воде. 0 — проверка каждый тик в воде.");
-        vlsui::ProbabilitySlider("Гибель при недостатке движений по Y", &p.adaptation_forceBotMovements,
-            "После первых 3 тиков: если число движений по Y меньше (возраст − 3) / 3, бот может погибнуть с этой вероятностью в каждом тике.");
+        vlsui::ProbabilitySlider(vlsui::Tr("Гибель без движения вправо в воде"), &p.adaptation_DeathChance_Winds,
+            vlsui::Tr("При проверке в воде бот может погибнуть, если за период ни разу не увеличил координату X."));
+        vlsui::IntegerSetting(vlsui::Tr("Период проверки движения вправо"), &p.adaptation_StepsNum_Winds, 0, 20, vlsui::Tr("%d + 1 тиков в воде"),
+            vlsui::Tr("Проверка выполняется через значение + 1 тиков пребывания в воде. 0 — проверка каждый тик в воде."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Гибель при недостатке движений по Y"), &p.adaptation_forceBotMovements,
+            vlsui::Tr("После первых 3 тиков: если число движений по Y меньше (возраст − 3) / 3, бот может погибнуть с этой вероятностью в каждом тике."));
     }
-    if (ImGui::CollapsingHeader("Вода, суша и размножение", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(vlsui::Tr("Вода, суша и размножение"), ImGuiTreeNodeFlags_DefaultOpen))
     {
-        vlsui::ProbabilitySlider("Вероятность запрета рождения на суше", &p.adaptation_landBirthBlock,
-            "Отменяет попытку размножения на суше с указанной вероятностью.");
-        vlsui::ProbabilitySlider("Вероятность запрета рождения в воде", &p.adaptation_seaBirthBlock,
-            "Отменяет попытку размножения в воде над слоем ила. На ил это правило не распространяется.");
-        vlsui::ProbabilitySlider("Вероятность блокировки фотосинтеза в воде", &p.adaptation_PSInOceanBlock,
-            "Бот не получит энергию при попытке фотосинтеза в воде над илом.");
-        vlsui::ProbabilitySlider("Вероятность блокировки фотосинтеза в иле", &p.adaptation_PSInMudBlock,
-            "Бот не получит энергию при попытке фотосинтеза в слое ила.");
-        vlsui::ProbabilitySlider("Запрет рождения без посещения суши", &p.adaptation_botShouldBeOnLandOnceToMultiply,
-            "Если бот ещё не был на суше, рождение отменяется с этой вероятностью. В Classic энергия на попытку размножения при этом уже потрачена.");
-        vlsui::ProbabilitySlider("Запрет рождения без 4 фотосинтезов на суше", &p.adaptation_botShouldDoPSOnLandOnceToMultiply,
-            "Пока бот не выполнил фотосинтез на суше хотя бы 4 раза, попытка размножения блокируется с указанной вероятностью.");
-        vlsui::IntegerSetting("Глубина океана", &p.oceanLevel, 0, FieldCellsHeight, "%d клеток",
-            "Число нижних рядов мира, занятых водой. 0 — воды нет.");
-        vlsui::IntegerSetting("Толщина слоя ила", &p.mudLevel, 0, FieldCellsHeight, "%d клеток",
-            "Число нижних рядов, считающихся илом. Ил виден внутри водной области.");
+        vlsui::ProbabilitySlider(vlsui::Tr("Вероятность запрета рождения на суше"), &p.adaptation_landBirthBlock,
+            vlsui::Tr("Отменяет попытку размножения на суше с указанной вероятностью."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Вероятность запрета рождения в воде"), &p.adaptation_seaBirthBlock,
+            vlsui::Tr("Отменяет попытку размножения в воде над слоем ила. На ил это правило не распространяется."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Вероятность блокировки фотосинтеза в воде"), &p.adaptation_PSInOceanBlock,
+            vlsui::Tr("Бот не получит энергию при попытке фотосинтеза в воде над илом."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Вероятность блокировки фотосинтеза в иле"), &p.adaptation_PSInMudBlock,
+            vlsui::Tr("Бот не получит энергию при попытке фотосинтеза в слое ила."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Запрет рождения без посещения суши"), &p.adaptation_botShouldBeOnLandOnceToMultiply,
+            vlsui::Tr("Если бот ещё не был на суше, рождение отменяется с этой вероятностью. В Classic энергия на попытку размножения при этом уже потрачена."));
+        vlsui::ProbabilitySlider(vlsui::Tr("Запрет рождения без 4 фотосинтезов на суше"), &p.adaptation_botShouldDoPSOnLandOnceToMultiply,
+            vlsui::Tr("Пока бот не выполнил фотосинтез на суше хотя бы 4 раза, попытка размножения блокируется с указанной вероятностью."));
+        vlsui::IntegerSetting(vlsui::Tr("Глубина океана"), &p.oceanLevel, 0, FieldCellsHeight, vlsui::Tr("%d клеток"),
+            vlsui::Tr("Число нижних рядов мира, занятых водой. 0 — воды нет."));
+        vlsui::IntegerSetting(vlsui::Tr("Толщина слоя ила"), &p.mudLevel, 0, FieldCellsHeight, vlsui::Tr("%d клеток"),
+            vlsui::Tr("Число нижних рядов, считающихся илом. Ил виден внутри водной области."));
     }
-    if (ImGui::CollapsingHeader("Пища"))
+    if (ImGui::CollapsingHeader(vlsui::Tr("Пища")))
     {
-        vlsui::ProbabilitySlider("Вероятность органики после гибели бота", &p.adaptation_organicSpawnRate,
-            "При естественной гибели бот может оставить органику с оставшейся положительной энергией. Это не частота случайного появления пищи.");
-        vlsui::IntegerSetting("Энергия нового яблока", &p.appleEnergy, 1, 200, "%d ед.",
-            "Запас энергии яблок, которые появятся после изменения настройки.");
-        ImGui::Checkbox("Создавать яблоки", &p.spawnApples);
-        vlsui::ItemTooltip("Разрешить появление новых яблок на суше. Уже существующие яблоки сохраняются.");
+        vlsui::ProbabilitySlider(vlsui::Tr("Вероятность органики после гибели бота"), &p.adaptation_organicSpawnRate,
+            vlsui::Tr("При естественной гибели бот может оставить органику с оставшейся положительной энергией. Это не частота случайного появления пищи."));
+        vlsui::IntegerSetting(vlsui::Tr("Энергия нового яблока"), &p.appleEnergy, 1, 200, vlsui::Tr("%d ед."),
+            vlsui::Tr("Запас энергии яблок, которые появятся после изменения настройки."));
+        ImGui::Checkbox(vlsui::Tr("Создавать яблоки"), &p.spawnApples);
+        vlsui::ItemTooltip(vlsui::Tr("Разрешить появление новых яблок на суше. Уже существующие яблоки сохраняются."));
     }
 
     ImGui::Spacing();
-    if (ImGui::Button("Вернуть начальные условия…", ImVec2(-1, 34)))
-        feedback.Confirm("Сбросить условия среды?", "Настройки отбора, воды, ила и пищи вернутся к начальным значениям. Награда за фотосинтез, объекты и время мира сохранятся.", [this] {
+    if (ImGui::Button(vlsui::Tr("Вернуть начальные условия…"), ImVec2(-1, 34)))
+        feedback.Confirm(vlsui::Tr("Сбросить условия среды?"), vlsui::Tr("Настройки отбора, воды, ила и пищи вернутся к начальным значениям. Награда за фотосинтез, объекты и время мира сохранятся."), [this] {
             field->params.Reset();
-            RecordChartSample(true, "Условия среды сброшены");
-            LogPrint("Начальные условия среды восстановлены\r\n");
+            RecordChartSample(true, vlsui::Tr("Условия среды сброшены"));
+            LogPrint(vlsui::Tr("Начальные условия среды восстановлены\r\n"));
         });
     ImGui::End();
 }
@@ -1026,16 +1029,16 @@ void Main::DrawInfoWindow()
 		ImGui::SetNextWindowBgAlpha(1.0f);
 		vlsui::PrepareToolWindow(ImVec2(720.0f, 700.0f), ImVec2(560.0f, 500.0f));
 
-		vlsui::BeginToolWindow("Инфо", &showInfo);
+		vlsui::BeginToolWindow(vlsui::Tr("Инфо"), &showInfo);
 		{
-			ImGui::Text("Горячие клавиши");
+			ImGui::Text(vlsui::Tr("Горячие клавиши"));
 
 			if (ImGui::BeginTable("##Hotkeys", 2,
 				ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
 				ImGuiTableFlags_Resizable, ImVec2(0.0f, 390.0f)))
 			{
-				ImGui::TableSetupColumn("Клавиша", ImGuiTableColumnFlags_WidthFixed, 165.0f);
-				ImGui::TableSetupColumn("Действие", ImGuiTableColumnFlags_WidthStretch);
+				ImGui::TableSetupColumn(vlsui::Tr("Клавиша"), ImGuiTableColumnFlags_WidthFixed, 165.0f);
+				ImGui::TableSetupColumn(vlsui::Tr("Действие"), ImGuiTableColumnFlags_WidthStretch);
 				ImGui::TableHeadersRow();
 
 				struct hotkey_info
@@ -1046,25 +1049,25 @@ void Main::DrawInfoWindow()
 
 				const hotkey_info hotkeys[] =
 				{
-					{ "Space или Pause", "Старт/стоп симуляции" },
-					{ "Num +", "Один шаг вперед, если симуляция на паузе" },
-					{ "F1", "Создать стартовую группу случайных ботов" },
-					{ "F2", "Поставить вертикальную стену из камней в X=0" },
-					{ "F3", "Насыпать органику в верхней части мира" },
-					{ "Num 1", "Обычный режим вида" },
-					{ "Num 2", "Режим \"Охота\"" },
-					{ "Num 3", "Режим \"Энергия\"" },
-					{ "Num 4", "Без отрисовки поля" },
-					{ "Left / Right", "Двигать камеру по X" },
-					{ "Shift + Left / Right", "Двигать камеру быстрее" },
-					{ "Home", "Сбросить сдвиг камеры к X=0" },
-					{ "PageUp / PageDown", "Прыжок камеры по X" },
-					{ "End", "Прыгнуть к первому найденному боту" },
-					{ "Z", "Окно файлов" },
-					{ "X", "Окно опасных действий" },
-					{ "C", "Окно среды" },
-					{ "V", "Окно графика" },
-					{ "B", "Окно мозга выбранного бота" },
+					{ vlsui::Tr("Space или Pause"), vlsui::Tr("Старт/стоп симуляции") },
+					{ "Num +", vlsui::Tr("Один шаг вперед, если симуляция на паузе") },
+					{ "F1", vlsui::Tr("Создать стартовую группу случайных ботов") },
+					{ "F2", vlsui::Tr("Поставить вертикальную стену из камней в X=0") },
+					{ "F3", vlsui::Tr("Насыпать органику в верхней части мира") },
+					{ "Num 1", vlsui::Tr("Обычный режим вида") },
+					{ "Num 2", vlsui::Tr("Режим \"Охота\"") },
+					{ "Num 3", vlsui::Tr("Режим \"Энергия\"") },
+					{ "Num 4", vlsui::Tr("Без отрисовки поля") },
+					{ "Left / Right", vlsui::Tr("Двигать камеру по X") },
+					{ "Shift + Left / Right", vlsui::Tr("Двигать камеру быстрее") },
+					{ "Home", vlsui::Tr("Сбросить сдвиг камеры к X=0") },
+					{ "PageUp / PageDown", vlsui::Tr("Прыжок камеры по X") },
+					{ "End", vlsui::Tr("Прыгнуть к первому найденному боту") },
+					{ "Z", vlsui::Tr("Окно файлов") },
+					{ "X", vlsui::Tr("Окно опасных действий") },
+					{ "C", vlsui::Tr("Окно среды") },
+					{ "V", vlsui::Tr("Окно графика") },
+					{ "B", vlsui::Tr("Окно мозга выбранного бота") },
 				};
 
 				const int numHotkeys = (int)(sizeof(hotkeys) / sizeof(hotkeys[0]));
@@ -1086,14 +1089,14 @@ void Main::DrawInfoWindow()
 			ImGui::Spacing();
 			ImGui::Separator();
 			ImGui::Spacing();
-			ImGui::Text("Мышь");
+			ImGui::Text(vlsui::Tr("Мышь"));
 
 			if (ImGui::BeginTable("##MouseControlsInfo", 2,
 				ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable,
 				ImVec2(0.0f, 0.0f)))
 			{
-				ImGui::TableSetupColumn("Действие", ImGuiTableColumnFlags_WidthFixed, 165.0f);
-				ImGui::TableSetupColumn("Описание", ImGuiTableColumnFlags_WidthStretch);
+				ImGui::TableSetupColumn(vlsui::Tr("Действие"), ImGuiTableColumnFlags_WidthFixed, 165.0f);
+				ImGui::TableSetupColumn(vlsui::Tr("Описание"), ImGuiTableColumnFlags_WidthStretch);
 				ImGui::TableHeadersRow();
 
 				struct mouse_info
@@ -1104,9 +1107,9 @@ void Main::DrawInfoWindow()
 
 				const mouse_info mouseControls[] =
 				{
-					{ "ЛКМ по клетке", "Выполнить выбранную функцию мыши: выбрать бота, удалить, поставить камень, загрузить объект из файла или мутировать." },
-					{ "Колесико", "Приблизить или отдалить поле относительно курсора. Отдаление ограничено размером области поля в окне." },
-					{ "Зажать СКМ", "Перетаскивать поле для просмотра увеличенного участка." },
+					{ vlsui::Tr("ЛКМ по клетке"), vlsui::Tr("Выполнить выбранную функцию мыши: выбрать бота, удалить, поставить камень, загрузить объект из файла или мутировать.") },
+					{ vlsui::Tr("Колесико"), vlsui::Tr("Приблизить или отдалить поле относительно курсора. Отдаление ограничено размером области поля в окне.") },
+					{ vlsui::Tr("Зажать СКМ"), vlsui::Tr("Перетаскивать поле для просмотра увеличенного участка.") },
 				};
 
 				const int numMouseControls = (int)(sizeof(mouseControls) / sizeof(mouseControls[0]));
@@ -1133,15 +1136,15 @@ void Main::DrawExitConfirmWindow()
 {
 	if (showExitConfirm)
 	{
-		ImGui::OpenPopup("Подтверждение выхода");
+		ImGui::OpenPopup(vlsui::Tr("Подтверждение выхода"));
 		showExitConfirm = false;
 	}
 
-	if (ImGui::BeginPopupModal("Подтверждение выхода", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::BeginPopupModal(vlsui::Tr("Подтверждение выхода"), NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		ImGui::Text("Выйти из приложения?");
+		ImGui::Text(vlsui::Tr("Выйти из приложения?"));
 
-		if (ImGui::Button("Да", { 90, 30 }))
+		if (ImGui::Button(vlsui::Tr("Да"), { 90, 30 }))
 		{
 			terminate = true;
 			ImGui::CloseCurrentPopup();
@@ -1149,7 +1152,7 @@ void Main::DrawExitConfirmWindow()
 
 		ImGui::SameLine();
 
-		if (ImGui::Button("Нет", { 90, 30 }))
+		if (ImGui::Button(vlsui::Tr("Нет"), { 90, 30 }))
 		{
 			ImGui::CloseCurrentPopup();
 		}
@@ -1162,16 +1165,16 @@ void Main::DrawModeSwitchConfirmWindow()
 {
 	if (showModeSwitchConfirm)
 	{
-		ImGui::OpenPopup("Подтверждение смены режима");
+		ImGui::OpenPopup(vlsui::Tr("Подтверждение смены режима"));
 		showModeSwitchConfirm = false;
 	}
 
-	if (ImGui::BeginPopupModal("Подтверждение смены режима", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::BeginPopupModal(vlsui::Tr("Подтверждение смены режима"), NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		ImGui::TextWrapped("Переключение режима остановит текущую симуляцию и создаст новый мир %s. Текущий мир не конвертируется.",
+		ImGui::TextWrapped(vlsui::Tr("Переключение режима остановит текущую симуляцию и создаст новый мир %s. Текущий мир не конвертируется."),
 			SimulationModeName(pendingMode));
 
-		if (ImGui::Button("Переключить", { 120, 30 }))
+		if (ImGui::Button(vlsui::Tr("Переключить"), { 120, 30 }))
 		{
 			SwitchSimulationMode(pendingMode);
 			ImGui::CloseCurrentPopup();
@@ -1179,7 +1182,7 @@ void Main::DrawModeSwitchConfirmWindow()
 
 		ImGui::SameLine();
 
-		if (ImGui::Button("Отмена", { 90, 30 }))
+		if (ImGui::Button(vlsui::Tr("Отмена"), { 90, 30 }))
 		{
 			ImGui::CloseCurrentPopup();
 		}
@@ -1384,7 +1387,7 @@ void Main::MouseClick()
 					{
 						loaded.release();
 						showFirstPopulationHint = false;
-						LogPrint("Объект загружен\r\n");
+						LogPrint(vlsui::Tr("Объект загружен\r\n"));
 					}
 				}
 			}
@@ -1518,5 +1521,5 @@ void Main::ClearWorld()
 
 	ticknum = 0;
 	chart.ClearChart();
-	RecordChartSample(true, "Мир очищен");
+	RecordChartSample(true, vlsui::Tr("Мир очищен"));
 }

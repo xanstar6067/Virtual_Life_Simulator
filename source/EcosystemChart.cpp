@@ -1,3 +1,4 @@
+#include "Language.h"
 #include "EcosystemChart.h"
 #include "UITheme.h"
 #include "implot.h"
@@ -27,8 +28,8 @@ ImVec4 SeriesColor(int metric)
 bool Percent(int metric) { return (metric >= Photosynthetic && metric <= UnknownFeeders) || metric == LowEnergy; }
 const char* Unit(int metric)
 {
-    return Percent(metric) ? "%" : metric == MeanEnergy ? "ед." : metric == AverageAge ? "тиков"
-        : metric == Births || metric == Deaths ? "/ 100 тиков" : "шт.";
+    return Percent(metric) ? "%" : metric == MeanEnergy ? Tr("ед.") : metric == AverageAge ? Tr("тиков")
+        : metric == Births || metric == Deaths ? Tr("/ 100 тиков") : Tr("шт.");
 }
 double WallSeconds()
 {
@@ -50,7 +51,7 @@ void EcosystemChart::ClearChart()
 
 void EcosystemChart::AddEvent(double tick, const char* kind, const std::string& label)
 {
-    if (!events.empty() && events.back().kind == kind && events.back().kind != "Действие" && tick - events.back().tick < 25)
+    if (!events.empty() && events.back().kind == kind && events.back().kind != Tr("Действие") && tick - events.back().tick < 25)
     {
         events.back().tick = tick;
         events.back().label = label;
@@ -78,29 +79,29 @@ void EcosystemChart::Observe(double tick, const TelemetryTotals& totals, const C
             char label[160];
             if (context.photosynthesis != lastContext.photosynthesis)
             {
-                snprintf(label, sizeof(label), "Фотосинтез: %d → %d", lastContext.photosynthesis, context.photosynthesis);
-                AddEvent(tick, "ФС", label);
+                snprintf(label, sizeof(label), Tr("Фотосинтез: %d → %d"), lastContext.photosynthesis, context.photosynthesis);
+                AddEvent(tick, Tr("ФС"), label);
             }
-            if (context.maxEnergy != lastContext.maxEnergy) AddEvent(tick, "Энергия", "Изменён максимальный запас энергии");
+            if (context.maxEnergy != lastContext.maxEnergy) AddEvent(tick, Tr("Энергия"), Tr("Изменён максимальный запас энергии"));
             if (context.season != lastContext.season)
             {
-                const char* seasons[] = {"Лето", "Осень", "Зима", "Весна"};
-                AddEvent(tick, "Сезон", context.season < 0 ? "Сезоны отключены" : seasons[context.season % 4]);
+                const char* seasons[] = {Tr("Лето"), Tr("Осень"), Tr("Зима"), Tr("Весна")};
+                AddEvent(tick, Tr("Сезон"), context.season < 0 ? Tr("Сезоны отключены") : seasons[context.season % 4]);
             }
-            if (context.ocean != lastContext.ocean) AddEvent(tick, "Океан", "Изменён уровень океана");
-            if (context.mud != lastContext.mud) AddEvent(tick, "Ил", "Изменён уровень ила / грязи");
+            if (context.ocean != lastContext.ocean) AddEvent(tick, Tr("Океан"), Tr("Изменён уровень океана"));
+            if (context.mud != lastContext.mud) AddEvent(tick, Tr("Ил"), Tr("Изменён уровень ила / грязи"));
         }
         if (edited && !event)
         {
             char label[160];
-            snprintf(label, sizeof(label), "Ручное изменение: добавлено %llu, удалено %llu ботов",
+            snprintf(label, sizeof(label), Tr("Ручное изменение: добавлено %llu, удалено %llu ботов"),
                 (unsigned long long)(point.totals.added - previous.totals.added), (unsigned long long)(point.totals.removed - previous.totals.removed));
-            AddEvent(tick, "Правка", label);
+            AddEvent(tick, Tr("Правка"), label);
         }
     }
     else point.values[Births] = point.values[Deaths] = std::numeric_limits<double>::quiet_NaN();
     history.Add(point);
-    if (event) AddEvent(tick, "Действие", event);
+    if (event) AddEvent(tick, Tr("Действие"), event);
     previous = point; lastContext = context; initialized = true;
     nextManualRefresh = WallSeconds() + .25;
 }
@@ -150,21 +151,21 @@ void EcosystemChart::Tooltip(double tick, const std::vector<int>& metrics, bool 
     size_t bucketIndex = bucket == ticks.end() ? ticks.size() - 1 : bucket - ticks.begin();
     if (bucketIndex > 0 && std::abs(ticks[bucketIndex - 1] - tick) < std::abs(ticks[bucketIndex] - tick)) --bucketIndex;
     ImGui::BeginTooltip();
-    ImGui::Text("Тик %.0f", tick);
-    if (aggregatedPoint) ImGui::TextDisabled("Укрупнённые замеры: средние значения");
+    ImGui::Text(Tr("Тик %.0f"), tick);
+    if (aggregatedPoint) ImGui::TextDisabled(Tr("Укрупнённые замеры: средние значения"));
     for (int m : metrics)
     {
         const double value = Interpolate(m, tick);
-        ImGui::TextColored(SeriesColor(m), "%s", Names[m]); ImGui::SameLine();
+        ImGui::TextColored(SeriesColor(m), "%s", Tr(Names[m])); ImGui::SameLine();
         if (!std::isfinite(value)) ImGui::TextUnformatted("—");
         else if (Percent(m))
         {
             ImGui::Text("%.1f %%", value);
-            if (m >= Photosynthetic && m <= UnknownFeeders) { ImGui::SameLine(); ImGui::TextDisabled("≈ %.0f ботов", value * Interpolate(Bots, tick) / 100.0); }
+            if (m >= Photosynthetic && m <= UnknownFeeders) { ImGui::SameLine(); ImGui::TextDisabled(Tr("≈ %.0f ботов"), value * Interpolate(Bots, tick) / 100.0); }
         }
         else ImGui::Text("%.*f %s", m == MeanEnergy || m == AverageAge || m == Births || m == Deaths ? 1 : 0, value, Unit(m));
         if (aggregatedPoint && std::isfinite(minimum[m][bucketIndex]))
-            ImGui::TextDisabled("Диапазон: %.1f … %.1f %s", minimum[m][bucketIndex], maximum[m][bucketIndex], Unit(m));
+            ImGui::TextDisabled(Tr("Диапазон: %.1f … %.1f %s"), minimum[m][bucketIndex], maximum[m][bucketIndex], Unit(m));
     }
     if (showEvents)
         for (const auto& event : events)
@@ -172,7 +173,7 @@ void EcosystemChart::Tooltip(double tick, const std::vector<int>& metrics, bool 
             {
                 ImGui::Separator();
                 ImGui::PushTextWrapPos(360.0f);
-                ImGui::Text("Тик %.0f · %s", event.tick, event.label.c_str());
+                ImGui::Text(Tr("Тик %.0f · %s"), event.tick, event.label.c_str());
                 ImGui::PopTextWrapPos();
             }
     ImGui::EndTooltip();
@@ -204,7 +205,7 @@ void EcosystemChart::PlotPanel(const char* id, const char* yLabel, const std::ve
     {
         const bool upperPanel = compact && ((mode == 2 && metrics.size() == 1 && metrics[0] == MeanEnergy && visible[LowEnergy])
             || (mode == 0 && showAge && std::strcmp(id, "##AgeHistory") != 0));
-        SetupAxis(ImAxis_X1, upperPanel ? nullptr : "Время, тики", upperPanel ? ImPlotAxisFlags_NoLabel | ImPlotAxisFlags_NoTickLabels | ImPlotAxisFlags_NoTickMarks : ImPlotAxisFlags_None);
+        SetupAxis(ImAxis_X1, upperPanel ? nullptr : Tr("Время, тики"), upperPanel ? ImPlotAxisFlags_NoLabel | ImPlotAxisFlags_NoTickLabels | ImPlotAxisFlags_NoTickMarks : ImPlotAxisFlags_None);
         SetupAxis(ImAxis_Y1, compact ? nullptr : yLabel);
         SetupAxisFormat(ImAxis_X1, "%.0f");
         SetupAxisLimits(ImAxis_X1, range.first, range.second, autoFollow ? ImPlotCond_Always : ImPlotCond_Once);
@@ -263,7 +264,7 @@ void EcosystemChart::PlotPanel(const char* id, const char* yLabel, const std::ve
                     SetNextLineStyle(SeriesColor(m), 2.0f);
                     const auto marker = GetTheme().style.terminalPanels ? ImPlotMarker_Square : ImPlotMarker_Circle;
                     SetNextMarkerStyle(count == 1 ? marker : ImPlotMarker_None, 3.0f);
-                    PlotLine(Names[m], ticks.data() + begin, values[m].data() + begin, count);
+                    PlotLine(Tr(Names[m]), ticks.data() + begin, values[m].data() + begin, count);
                 });
             }
         }
@@ -323,16 +324,17 @@ void EcosystemChart::Plot()
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(5, 3));
     if (ImGui::BeginTable("##ChartControls", columns, ImGuiTableFlags_SizingStretchSame))
     {
-        ImGui::TableNextColumn(); ImGui::TextDisabled("Режим"); ImGui::SetNextItemWidth(-1);
-        if (ImGui::Combo("##ChartMode", &mode, ChartModeNames, 4)) { autoFollow = true; pinnedTick = -1; }
-        ImGui::TableNextColumn(); ImGui::TextDisabled("Период"); ImGui::SetNextItemWidth(-1);
-        const char* periods[] = {"Вся история", "Последние 5 000 тиков", "Последние 10 000 тиков", "Последние 50 000 тиков"};
+        ImGui::TableNextColumn(); ImGui::TextDisabled(Tr("Режим")); ImGui::SetNextItemWidth(-1);
+        const char* modes[] = {Tr(ChartModeNames[0]), Tr(ChartModeNames[1]), Tr(ChartModeNames[2]), Tr(ChartModeNames[3])};
+        if (ImGui::Combo("##ChartMode", &mode, modes, 4)) { autoFollow = true; pinnedTick = -1; }
+        ImGui::TableNextColumn(); ImGui::TextDisabled(Tr("Период")); ImGui::SetNextItemWidth(-1);
+        const char* periods[] = {Tr("Вся история"), Tr("Последние 5 000 тиков"), Tr("Последние 10 000 тиков"), Tr("Последние 50 000 тиков")};
         if (ImGui::Combo("##ChartPeriod", &period, periods, 4)) { autoFollow = true; pinnedTick = -1; RebuildCache(); }
         if (columns == 3 && mode != 1)
         {
-            ImGui::TableNextColumn(); ImGui::TextDisabled("Шкала");
-            if (ImGui::Checkbox("Показать колебания", &detailScale)) autoFollow = true;
-            ItemTooltip("Приблизить шкалу к значениям. От нуля — для общего размера; колебания — для небольших изменений.");
+            ImGui::TableNextColumn(); ImGui::TextDisabled(Tr("Шкала"));
+            if (ImGui::Checkbox(Tr("Показать колебания"), &detailScale)) autoFollow = true;
+            ItemTooltip(Tr("Приблизить шкалу к значениям. От нуля — для общего размера; колебания — для небольших изменений."));
         }
         ImGui::EndTable();
     }
@@ -347,39 +349,39 @@ void EcosystemChart::Plot()
     float used = 0;
     for (int m : metrics)
     {
-        const float itemWidth = ImGui::CalcTextSize(Names[m]).x + 32;
+        const float itemWidth = ImGui::CalcTextSize(Tr(Names[m])).x + 32;
         if (used > 0 && used + itemWidth < width) ImGui::SameLine(); else used = 0;
         ImGui::PushStyleColor(ImGuiCol_CheckMark, SeriesColor(m));
-        if (ImGui::Checkbox(Names[m], &visible[m])) autoFollow = true;
+        if (ImGui::Checkbox(Tr(Names[m]), &visible[m])) autoFollow = true;
         ImGui::PopStyleColor(); used += itemWidth + 9;
-        if (m == AnyPredators) ItemTooltip("Как в прежнем графике CB3: все боты, уже получавшие энергию от охоты, включая смешанное питание.");
-        if (m == LowEnergy) ItemTooltip("Доля живых ботов с запасом энергии ниже 20% установленного максимума.");
+        if (m == AnyPredators) ItemTooltip(Tr("Как в прежнем графике CB3: все боты, уже получавшие энергию от охоты, включая смешанное питание."));
+        if (m == LowEnergy) ItemTooltip(Tr("Доля живых ботов с запасом энергии ниже 20% установленного максимума."));
     }
     if (mode == 0)
     {
         if (used + 165 < width) ImGui::SameLine();
-        ImGui::Checkbox("Возраст живых", &showAge);
-        ItemTooltip("Отдельная шкала в тиках. Средний возраст живых не равен продолжительности жизни погибших.");
+        ImGui::Checkbox(Tr("Возраст живых"), &showAge);
+        ItemTooltip(Tr("Отдельная шкала в тиках. Средний возраст живых не равен продолжительности жизни погибших."));
     }
-    ImGui::Checkbox("События", &showEvents); ImGui::SameLine();
-    if (ImGui::Button("Вписать")) { autoFollow = true; pinnedTick = -1; }
+    ImGui::Checkbox(Tr("События"), &showEvents); ImGui::SameLine();
+    if (ImGui::Button(Tr("Вписать"))) { autoFollow = true; pinnedTick = -1; }
     ImGui::SameLine();
-    if (ImGui::Button("Очистить историю")) { ClearChart(); RebuildCache(); }
-    ItemTooltip("Очистить только наблюдения. Мир и время симуляции сохраняются.");
+    if (ImGui::Button(Tr("Очистить историю"))) { ClearChart(); RebuildCache(); }
+    ItemTooltip(Tr("Очистить только наблюдения. Мир и время симуляции сохраняются."));
     if (columns == 2 && mode != 1)
     {
         const float right = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
-        const float nextWidth = ImGui::CalcTextSize("Показать колебания").x + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x;
+        const float nextWidth = ImGui::CalcTextSize(Tr("Показать колебания")).x + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x;
         if (ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + nextWidth < right) ImGui::SameLine();
-        if (ImGui::Checkbox("Показать колебания", &detailScale)) autoFollow = true;
+        if (ImGui::Checkbox(Tr("Показать колебания"), &detailScale)) autoFollow = true;
     }
     ImGui::PopStyleVar(2);
-    if (history.samples.empty()) { ImGui::TextWrapped("История появится при следующем замере."); return; }
-    if (!autoFollow) ImGui::TextDisabled("Ручной масштаб · «Вписать» возвращает слежение за последними тиками");
-    else if (std::any_of(aggregated.begin(), aggregated.end(), [](bool old) { return old; })) ImGui::TextWrapped("Старые замеры укрупнены · диапазон сохраняет минимумы и максимумы");
-    else if (history.samples.size() == 1) ImGui::TextDisabled("Первый замер · новые точки каждые 25 тиков симуляции");
-    else ImGui::TextDisabled("Наведение — значения · щелчок — закрепить · колесо / перетаскивание — масштаб");
-    if ((mode == 1 || mode == 2) && history.samples.back().value[Bots] == 0) ImGui::TextDisabled("Живых ботов нет — показатель не определяется");
+    if (history.samples.empty()) { ImGui::TextWrapped(Tr("История появится при следующем замере.")); return; }
+    if (!autoFollow) ImGui::TextDisabled(Tr("Ручной масштаб · «Вписать» возвращает слежение за последними тиками"));
+    else if (std::any_of(aggregated.begin(), aggregated.end(), [](bool old) { return old; })) ImGui::TextWrapped(Tr("Старые замеры укрупнены · диапазон сохраняет минимумы и максимумы"));
+    else if (history.samples.size() == 1) ImGui::TextDisabled(Tr("Первый замер · новые точки каждые 25 тиков симуляции"));
+    else ImGui::TextDisabled(Tr("Наведение — значения · щелчок — закрепить · колесо / перетаскивание — масштаб"));
+    if ((mode == 1 || mode == 2) && history.samples.back().value[Bots] == 0) ImGui::TextDisabled(Tr("Живых ботов нет — показатель не определяется"));
     std::vector<int> active;
     for (int m : metrics) if (visible[m]) active.push_back(m);
     const float available = (std::max)(130.0f, ImGui::GetContentRegionAvail().y);
@@ -387,16 +389,16 @@ void EcosystemChart::Plot()
     {
         const int panels = (int)visible[MeanEnergy] + (int)visible[LowEnergy];
         const float height = (std::max)(115.0f, (available - (panels - 1) * ImGui::GetStyle().ItemSpacing.y) / (std::max)(1, panels));
-        if (visible[MeanEnergy]) PlotPanel("##EnergyHistory", "Энергия, ед.", {MeanEnergy}, ImVec2(-1, height));
-        if (visible[LowEnergy]) PlotPanel("##LowEnergyHistory", "Мало энергии, %", {LowEnergy}, ImVec2(-1, height), true);
+        if (visible[MeanEnergy]) PlotPanel("##EnergyHistory", Tr("Энергия, ед."), {MeanEnergy}, ImVec2(-1, height));
+        if (visible[LowEnergy]) PlotPanel("##LowEnergyHistory", Tr("Мало энергии, %"), {LowEnergy}, ImVec2(-1, height), true);
     }
     else
     {
         const bool age = mode == 0 && showAge;
         const float height = age ? (available - ImGui::GetStyle().ItemSpacing.y) * .5f : available;
-        PlotPanel("##EcosystemHistory", mode == 1 ? "Доля живых ботов, %" : mode == 3 ? "Событий / 100 тиков" : "Количество",
+        PlotPanel("##EcosystemHistory", mode == 1 ? Tr("Доля живых ботов, %") : mode == 3 ? Tr("Событий / 100 тиков") : Tr("Количество"),
             active, ImVec2(-1, height), mode == 1, mode == 1);
-        if (age) PlotPanel("##AgeHistory", "Возраст живых, тики", {AverageAge}, ImVec2(-1, height));
+        if (age) PlotPanel("##AgeHistory", Tr("Возраст живых, тики"), {AverageAge}, ImVec2(-1, height));
     }
     if (mode == 0 && showAge) active.push_back(AverageAge);
     if (hoverTick >= 0) Tooltip(hoverTick, active, hoverAggregated, eventTolerance);
@@ -415,7 +417,7 @@ void EcosystemChart::DrawWindow(bool& open)
         ImGui::SetNextWindowSize(size);
         ImGui::SetNextWindowPos(ImVec2(std::clamp(windowPosition.x, 0.0f, display.x - size.x), std::clamp(windowPosition.y, 0.0f, display.y - size.y)));
     }
-    const bool expanded = BeginToolWindow(ChartWindowTitle, &open);
+    const bool expanded = BeginToolWindow(Tr(ChartWindowTitle), &open);
     windowPosition = ImGui::GetWindowPos(); windowSize = ImGui::GetWindowSize(); lastDisplay = display;
     if (expanded) Plot();
     ImGui::End();
@@ -427,16 +429,16 @@ void EcosystemChart::PlotPreview(const ImVec2& size, bool& open)
     const float width = size.x <= 0 ? ImGui::GetContentRegionAvail().x : size.x;
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(5, 2));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6, 3));
-    const char* shortNames[] = {"Популяция", "Питание", "Энергия", "Рождения / гибель"};
+    const char* shortNames[] = {Tr("Популяция"), Tr("Питание"), Tr("Энергия"), Tr("Рождения / гибель")};
     ImGui::SetNextItemWidth((std::max)(90.0f, (std::min)(180.0f, width - 80)));
     if (ImGui::Combo("##PreviewMetric", &mode, shortNames, 4)) { autoFollow = true; pinnedTick = -1; }
-    ImGui::SameLine(); if (ImGui::SmallButton("Графики")) open = true;
+    ImGui::SameLine(); if (ImGui::SmallButton(Tr("Графики"))) open = true;
     const int primary = mode == 0 ? Bots : mode == 1 ? Predators : mode == 2 ? MeanEnergy : Births;
     const double value = ticks.empty() ? std::numeric_limits<double>::quiet_NaN() : values[primary].back();
     const double delta = ticks.empty() ? 0 : value - Interpolate(primary, VisibleTicks().first);
-    if (!std::isfinite(value)) ImGui::TextDisabled("%s · нет данных", Names[primary]);
-    else if (mode == 3) ImGui::Text("Рож. %.0f · гиб. %.0f / 100 т.", value, values[Deaths].back());
-    else ImGui::Text("%s %.*f %s · %+.*f%s", Names[primary], Percent(primary) ? 1 : 0, value, Unit(primary), Percent(primary) ? 1 : 0, delta, Percent(primary) ? " п.п." : "");
+    if (!std::isfinite(value)) ImGui::TextDisabled(Tr("%s · нет данных"), Tr(Names[primary]));
+    else if (mode == 3) ImGui::Text(Tr("Рож. %.0f · гиб. %.0f / 100 т."), value, values[Deaths].back());
+    else ImGui::Text("%s %.*f %s · %+.*f%s", Tr(Names[primary]), Percent(primary) ? 1 : 0, value, Unit(primary), Percent(primary) ? 1 : 0, delta, Percent(primary) ? Tr(" п.п.") : "");
     const ImVec2 start = ImGui::GetCursorScreenPos();
     const ImVec2 extent((std::max)(1.0f, width), 24);
     ImGui::InvisibleButton("##ChartPreview", extent);

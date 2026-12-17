@@ -155,6 +155,9 @@
     <ClInclude Include="source\TerminalFont.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
+    <ClInclude Include="source\Language.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
     <ClInclude Include="source\ThemePreferences.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>

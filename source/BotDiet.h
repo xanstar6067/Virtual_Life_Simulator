@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 namespace vlsui
 {
@@ -23,11 +24,11 @@ inline const char* FeedingTypeName(FeedingType type)
 {
 	switch (type)
 	{
-	case FeedingType::Photosynthetic: return "Фотосинтетик";
-	case FeedingType::Predator: return "Хищник";
-	case FeedingType::Organic: return "Питается органикой";
-	case FeedingType::Mixed: return "Смешанное питание";
-	default: return "Питание пока не определено";
+	case FeedingType::Photosynthetic: return Tr("Фотосинтетик");
+	case FeedingType::Predator: return Tr("Хищник");
+	case FeedingType::Organic: return Tr("Питается органикой");
+	case FeedingType::Mixed: return Tr("Смешанное питание");
+	default: return Tr("Питание пока не определено");
 	}
 }
 }

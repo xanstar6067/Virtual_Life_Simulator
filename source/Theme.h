@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "imgui.h"
 #include "implot.h"
@@ -52,15 +53,15 @@ inline const char* ThemeName(ThemeId id)
 {
     switch (id)
     {
-    case ThemeId::Dark: return "Тёмная";
-    case ThemeId::Light: return "Светлая";
-    case ThemeId::Retro: return "Ретрофутуризм";
-    case ThemeId::Terminal: return "Терминал 1984";
-    case ThemeId::Spectr: return "СПЕКТР-89";
-    case ThemeId::Phosphor: return "ФОСФОР-78";
-    case ThemeId::Genesis: return "ГЕНЕЗИС-88";
-    case ThemeId::Flight: return "БОРТ-86";
-    default: return "Другая";
+    case ThemeId::Dark: return Tr("Тёмная");
+    case ThemeId::Light: return Tr("Светлая");
+    case ThemeId::Retro: return Tr("Ретрофутуризм");
+    case ThemeId::Terminal: return Tr("Терминал 1984");
+    case ThemeId::Spectr: return Tr("СПЕКТР-89");
+    case ThemeId::Phosphor: return Tr("ФОСФОР-78");
+    case ThemeId::Genesis: return Tr("ГЕНЕЗИС-88");
+    case ThemeId::Flight: return Tr("БОРТ-86");
+    default: return Tr("Другая");
     }
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "Language.h"
 
 #include "UITheme.h"
 #include "imgui_internal.h"
@@ -29,7 +30,7 @@ public:
     {
         std::string text = message;
         const auto end = text.find_last_not_of("\r\n \t");
-        if (end == std::string::npos || text.find("Запущено.") == 0) return;
+        if (end == std::string::npos || text.find(Tr("Запущено.")) == 0) return;
         text.resize(end + 1);
         if (failed) error = std::move(text);
         else
@@ -67,10 +68,10 @@ public:
             if (!error.empty())
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, Warning());
-                ImGui::TextWrapped("Не удалось выполнить действие");
+                ImGui::TextWrapped(Tr("Не удалось выполнить действие"));
                 ImGui::PopStyleColor();
                 ImGui::TextWrapped("%s", error.c_str());
-                if (ImGui::Button("Закрыть уведомление")) error.clear();
+                if (ImGui::Button(Tr("Закрыть уведомление"))) error.clear();
             }
             if (!success.empty()) ImGui::TextWrapped("%s", success.c_str());
             ImGui::End();
@@ -78,7 +79,7 @@ public:
 
         if (openConfirmation)
         {
-            ImGui::OpenPopup(ConfirmationTitle);
+            ImGui::OpenPopup(Tr(ConfirmationTitle));
             openConfirmation = false;
         }
         std::function<void()> accepted;
@@ -86,21 +87,21 @@ public:
         ImGui::SetNextWindowSize(ImVec2(width, 0));
         const auto display = ImGui::GetIO().DisplaySize;
         ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.5f), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-        if (ImGui::BeginPopupModal(ConfirmationTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+        if (ImGui::BeginPopupModal(Tr(ConfirmationTitle), nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
         {
             ImGui::TextWrapped("%s", title.c_str());
             ImGui::Spacing();
             ImGui::TextWrapped("%s", consequences.c_str());
-            ImGui::TextWrapped("Несохранённые изменения нельзя будет восстановить.");
+            ImGui::TextWrapped(Tr("Несохранённые изменения нельзя будет восстановить."));
             ImGui::Spacing();
-            if (ImGui::Button("Отмена", ImVec2(HalfWidth(), 34)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+            if (ImGui::Button(Tr("Отмена"), ImVec2(HalfWidth(), 34)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
             {
                 pending = {};
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SetItemDefaultFocus();
             ImGui::SameLine();
-            if (ColoredButton("Подтвердить", ImVec2(-1, 34), Palette().confirmation))
+            if (ColoredButton(Tr("Подтвердить"), ImVec2(-1, 34), Palette().confirmation))
             {
                 accepted = std::move(pending);
                 pending = {};
@@ -108,7 +109,7 @@ public:
             }
             ImGui::EndPopup();
         }
-        if (pending && !ImGui::IsPopupOpen(ConfirmationTitle)) pending = {};
+        if (pending && !ImGui::IsPopupOpen(Tr(ConfirmationTitle))) pending = {};
         // Run after all inspectors and popups have finished using old objects.
         if (accepted) accepted();
     }

@@ -194,6 +194,7 @@ bool ReadMouseState()
 
 void SDLBeginScene()
 {
+	vlsui::ApplyPendingLanguage();
 	if (vlsui::ApplyPendingTheme())
 		vlsui::SaveSelectedThemePreference();
 	// Clear the renderer that draws the world and ImGui, including panel gaps.

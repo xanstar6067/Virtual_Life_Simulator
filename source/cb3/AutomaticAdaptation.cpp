@@ -1,3 +1,4 @@
+#include "../Language.h"
 #include "AutomaticAdaptation.h"
 #include "../UITheme.h"
 
@@ -15,9 +16,9 @@ void AutomaticAdaptation::NextPhase(const char* desc)
 	++phase;
 	phaseDesc = desc;
 
-	string s = "Фаза " + to_string(phase);
+	string s = vlsui::Tr("Фаза ") + to_string(phase);
 	s += "/" + to_string(numPhases);
-	s += " тиков: " + to_string(currentTick - phaseBeginTick);
+	s += vlsui::Tr(" тиков: ") + to_string(currentTick - phaseBeginTick);
 
 	PrintInLog(s);
 }
@@ -25,11 +26,11 @@ void AutomaticAdaptation::NextPhase(const char* desc)
 void AutomaticAdaptation::Finish()
 {
 	phaseDesc = NULL;
-	PrintInLog("Готово!");
+	PrintInLog(vlsui::Tr("Готово!"));
 
 	if (iteration == numIterations)
 	{
-		PrintInLog("Все эпохи завершены");
+		PrintInLog(vlsui::Tr("Все эпохи завершены"));
 
 		if(numIterations > 1)
 			CalculateHistoryAverage();
@@ -151,7 +152,7 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->adaptation_forceBotMovementsY, 
 			0, 100, 1000, 10000, 30);
 
-		NextPhase("движение по Y");
+		NextPhase(vlsui::Tr("движение по Y"));
 		break;
 
 	case 2:
@@ -160,7 +161,7 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->adaptation_botShouldDoPSOnLandOnceToMultiply,
 			0, 100, 1000, 25000, 30);
 
-		NextPhase("ФС на суше хотя бы раз");
+		NextPhase(vlsui::Tr("ФС на суше хотя бы раз"));
 		break;
 
 	case 3:
@@ -170,14 +171,14 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->mudLevel, params->oceanLevel - 1,
 			-1, 24, 20000, 200);
 
-		NextPhase("уровень ила");
+		NextPhase(vlsui::Tr("уровень ила"));
 		break;
 
 	case 4:
 		sweep.BeginSweep(&params->adaptation_PSInMudBlock,
 			0, 20, 1000, 30000, 150);
 
-		NextPhase("без ФС в иле");
+		NextPhase(vlsui::Tr("без ФС в иле"));
 		break;
 
 	case 5:
@@ -186,14 +187,14 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->adaptation_PSInOceanBlock,
 			0, 10, 900, 30000, 150);
 
-		NextPhase("без ФС в воде");
+		NextPhase(vlsui::Tr("без ФС в воде"));
 		break;
 
 	case 6:
 		sweep.BeginSweep(&params->adaptation_forceBotMovementsY,
 			1000, -50, 0, 30000, 200);
 
-		NextPhase("отключение движения по Y");
+		NextPhase(vlsui::Tr("отключение движения по Y"));
 		break;
 
 	case 7:
@@ -202,7 +203,7 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->adaptation_PSInOceanBlock,
 			900, 2, 996, 30000, 200);
 
-		NextPhase("без ФС в воде");
+		NextPhase(vlsui::Tr("без ФС в воде"));
 		break;	
 
 	case 8:
@@ -211,21 +212,21 @@ void AutomaticAdaptation::AutoAdaptDivers()
 		sweep.BeginSweep(&params->adaptation_PSInOceanBlock,
 			996, 1, 1000, 30000, 400);
 
-		NextPhase("без ФС в воде");
+		NextPhase(vlsui::Tr("без ФС в воде"));
 		break;
 
 	case 9:
 		sweep.BeginSweep(&params->adaptation_botShouldDoPSOnLandOnceToMultiply,
 			1000, -10, 0, 30000, 200);
 
-		NextPhase("снять требование ФС на суше");
+		NextPhase(vlsui::Tr("снять требование ФС на суше"));
 		break;
 
 	case 10:
 		sweep.BeginSweep(&params->PSreward,
 			25, -1, 6, 26000, 400);
 
-		NextPhase("вернуть энергию ФС к 6");
+		NextPhase(vlsui::Tr("вернуть энергию ФС к 6"));
 		break;
 
 	default:
@@ -245,28 +246,28 @@ void AutomaticAdaptation::AutoAdaptWinds()
 		sweep.BeginSweep(&params->adaptation_forceBotMovementsX,
 				0, 100, 1000, 24000,100);
 
-		NextPhase("движение по X");
+		NextPhase(vlsui::Tr("движение по X"));
 		break;
 
 	case 2:
 		sweep.BeginSweep(&params->adaptation_StepsNumToDivide_Winds,
 			0, 1, 5, 15000, 60);
 
-		NextPhase("дистанция X до деления");
+		NextPhase(vlsui::Tr("дистанция X до деления"));
 		break;
 
 	case 3:
 		sweep.BeginSweep(&params->adaptation_StepsNumToDivide_Winds,
 				5, 5, 145, 7000, 150, 2);
 
-		NextPhase("дистанция X до деления");
+		NextPhase(vlsui::Tr("дистанция X до деления"));
 		break;
 
 	case 4:
 		sweep.BeginSweep(&params->adaptation_StepsNumToDivide_Winds,
 			145, 2, 180, 7000, 200, 4);
 
-		NextPhase("дистанция X до деления");
+		NextPhase(vlsui::Tr("дистанция X до деления"));
 		break;
 
 
@@ -291,7 +292,7 @@ void AutomaticAdaptation::NewEpoch()
 	history.push_back(v);
 	sweep.history = &history.back();
 
-	PrintInLog("Эпоха: " + to_string(iteration) + "/" + to_string(numIterations));
+	PrintInLog(vlsui::Tr("Эпоха: ") + to_string(iteration) + "/" + to_string(numIterations));
 }
 
 void AutomaticAdaptation::CalculateHistoryAverage()
@@ -326,14 +327,14 @@ void AutomaticAdaptation::Plot()
 {
 	using namespace ImPlot;
 
-	if (BeginPlot("Результаты", ImVec2(-1.0f, -1.0f)))
+	if (BeginPlot(vlsui::Tr("Результаты"), ImVec2(-1.0f, -1.0f)))
 	{
 		//Axes
 		SetupAxisLimits(ImAxis_X1, 0.0, 1.0f * history[0].size(), ImPlotCond_Always);
 		SetupAxisLimits(ImAxis_Y1, 0.0, 7000.0f);
 
-		SetupAxis(ImAxis_X1, "Шаг");
-		SetupAxis(ImAxis_Y1, "Время");
+		SetupAxis(ImAxis_X1, vlsui::Tr("Шаг"));
+		SetupAxis(ImAxis_Y1, vlsui::Tr("Время"));
 
 		SetAxis(ImAxis_Y1);		
 
@@ -368,11 +369,11 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 	vlsui::PrepareToolWindow(ImVec2(780.0f, 820.0f), ImVec2(560.0f, 600.0f));
 
 
-	vlsui::BeginToolWindow("Автоадаптация", open);
+	vlsui::BeginToolWindow(vlsui::Tr("Автоадаптация"), open);
 	{
 		PushStyleColor(ImGuiCol_ChildBg, vlsui::Palette().logBackground);
 
-		BeginChild("Журнал автоадаптации", ImVec2(-1.0f, 200.0f), true);
+		BeginChild(vlsui::Tr("Журнал автоадаптации"), ImVec2(-1.0f, 200.0f), true);
 		{
 			TextUnformatted(AALog.Buf.Data);
 
@@ -387,23 +388,23 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 
 		if (inProgress)
 		{
-			Text("Прогресс шага: %i / %i", (sweep.sweep_rate - sweep.sweep_counter), sweep.sweep_rate);
+			Text(vlsui::Tr("Прогресс шага: %i / %i"), (sweep.sweep_rate - sweep.sweep_counter), sweep.sweep_rate);
 			if (sweep.sweep_counter == 0)
 			{
 				SameLine();
-				Text(" [ожидание популяции: %i / %i]", field->GetNumBots(), sweep.waitForPopulation);
+				Text(vlsui::Tr(" [ожидание популяции: %i / %i]"), field->GetNumBots(), sweep.waitForPopulation);
 			}
 
 			if (phaseDesc)
 			{
-				Text("Текущая фаза: %s", phaseDesc);
+				Text(vlsui::Tr("Текущая фаза: %s"), phaseDesc);
 			}
 			else
 			{
 				NewLine();
 			}
 
-			if (vlsui::ColoredButton("Остановить автоадаптацию", ImVec2(-1.0f, 36.0f), vlsui::Warning()))
+			if (vlsui::ColoredButton(vlsui::Tr("Остановить автоадаптацию"), ImVec2(-1.0f, 36.0f), vlsui::Warning()))
 			{
 				Stop();
 			}
@@ -414,7 +415,7 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 			{
 				TableNextRow();
 				TableSetColumnIndex(0);
-				if (Button("Создать ветры", ImVec2(-1.0f, 36.0f)))
+				if (Button(vlsui::Tr("Создать ветры"), ImVec2(-1.0f, 36.0f)))
 				{
 					numIterations = iterations;
 					iteration = 0u;
@@ -428,7 +429,7 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 				}
 
 				TableSetColumnIndex(1);
-				if (Button("Создать ныряльщиков", ImVec2(-1.0f, 36.0f)))
+				if (Button(vlsui::Tr("Создать ныряльщиков"), ImVec2(-1.0f, 36.0f)))
 				{
 					numIterations = iterations;
 					iteration = 0u;
@@ -442,7 +443,7 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 				}
 
 				TableSetColumnIndex(2);
-				if (Button("Очистить журнал", ImVec2(-1.0f, 36.0f)))
+				if (Button(vlsui::Tr("Очистить журнал"), ImVec2(-1.0f, 36.0f)))
 				{
 					AALog.clear();
 				}
@@ -456,9 +457,9 @@ void AutomaticAdaptation::DrawWindow(bool* open)
 				TableNextRow();
 				TableSetColumnIndex(0);
 				SetNextItemWidth(90.0f);
-				DragInt("Итерации", &iterations, 1.0f, 1, 20);
+				DragInt(vlsui::Tr("Итерации"), &iterations, 1.0f, 1, 20);
 				TableSetColumnIndex(1);
-				Checkbox("Визуализировать", &visualize);
+				Checkbox(vlsui::Tr("Визуализировать"), &visualize);
 				EndTable();
 			}
 		}
@@ -483,7 +484,7 @@ void AutomaticAdaptation::AdaptationStep(uint frame)
 
 		if (field->GetNumBots() == 0)
 		{
-			PrintInLog("Попытка не удалась. Начинаю заново...");
+			PrintInLog(vlsui::Tr("Попытка не удалась. Начинаю заново..."));
 
 			--iteration;
 			history.pop_back();
@@ -505,19 +506,19 @@ void AutomaticAdaptation::BeginDivers()
 
 	if (BotMaxEnergyInitial < 300)
 	{
-		PrintInLog("Начальная энергия бота должна быть не меньше 300!");
+		PrintInLog(vlsui::Tr("Начальная энергия бота должна быть не меньше 300!"));
 
 		return;
 	}
 
 	if (FieldCellsWidth < 4000)
 	{
-		PrintInLog("Ширина поля должна быть больше 4000!");
+		PrintInLog(vlsui::Tr("Ширина поля должна быть больше 4000!"));
 
 		return;
 	}
 
-	PrintInLog("[Ныряльщики] Запущено...");
+	PrintInLog(vlsui::Tr("[Ныряльщики] Запущено..."));
 
 	inProgress = true;
 	numPhases = 11u;
@@ -536,14 +537,14 @@ void AutomaticAdaptation::BeginWinds()
 {
 	if (FieldCellsWidth < 350)
 	{
-		PrintInLog("Ширина поля должна быть больше 350!");
+		PrintInLog(vlsui::Tr("Ширина поля должна быть больше 350!"));
 
 		return;
 	}
 
 	Reset();
 
-	PrintInLog("[Ветры] Запущено...");
+	PrintInLog(vlsui::Tr("[Ветры] Запущено..."));
 
 	params->mudLevel = 0;
 	params->oceanLevel = FieldCellsHeight;

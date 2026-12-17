@@ -1,3 +1,4 @@
+#include "Language.h"
 #include "NeuralNetRenderer.h"
 
 void NeuralNetRenderer::ResetSelection()
@@ -16,8 +17,8 @@ void NeuralNetRenderer::Render(const Bot::BrainView* brain, const ImVec2& size)
 	if (selectedBrain != brain->allNeurons)
 		ResetSelection();
 	selectedBrain = brain->allNeurons;
-	static const char* inputs[] = {"энергия", "зрение", "возраст", "направление", "высота"};
-	static const char* outputs[] = {"поворот", "движение", "фотосинтез", "размножение", "атака"};
+	const char* inputs[] = {vlsui::Tr("энергия"), vlsui::Tr("зрение"), vlsui::Tr("возраст"), vlsui::Tr("направление"), vlsui::Tr("высота")};
+	const char* outputs[] = {vlsui::Tr("поворот"), vlsui::Tr("движение"), vlsui::Tr("фотосинтез"), vlsui::Tr("размножение"), vlsui::Tr("атака")};
 	auto& counts = layerCounts;
 	counts.clear();
 	std::vector<vlsui::GraphNeuron> neurons;
@@ -30,7 +31,7 @@ void NeuralNetRenderer::Render(const Bot::BrainView* brain, const ImVec2& size)
 		{
 			const auto& neuron = brain->allNeurons[layer][index];
 			const char* caption = layer == 0 ? inputs[index] : layer == (int)NumNeuronLayers - 1 ? outputs[index] : "";
-			const char* typeName = Neuron::GetTextFromType(neuron.type);
+			const char* typeName = vlsui::Tr(Neuron::GetTextFromType(neuron.type));
 			neurons.push_back({layer, index, (int)neuron.type, caption, typeName, brain->allValues[layer][index]});
 			for (unsigned c = 0; c < neuron.numConnections; ++c)
 			{
