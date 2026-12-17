@@ -724,17 +724,8 @@ void Main::DrawSaveLoadWindow()
 				TableNextRow();
 				TableSetColumnIndex(0);
 
-				PushID(i);
-				if (Selectable(allFilenames[i].nameShort.c_str(), allFilenames[i].isSelected, ImGuiSelectableFlags_SpanAllColumns))
+				if (vlsui::DrawSaveRow(allFilenames[i], allFilenames[i].isSelected, true))
 					SelectFile(i);
-				PopID();
-
-				TableSetColumnIndex(1);
-				TextUnformatted(allFilenames[i].fileSize.c_str());
-				TableSetColumnIndex(2);
-				TextUnformatted(allFilenames[i].modeText.c_str());
-				TableSetColumnIndex(3);
-				TextUnformatted(allFilenames[i].modifiedTimeText.c_str());
 			}
 
 			EndTable();

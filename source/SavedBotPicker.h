@@ -7,6 +7,47 @@
 
 namespace vlsui
 {
+// Keep selection distinct from both striped rows and hover in every theme.
+template<class File>
+bool DrawSaveRow(const File& file, bool selected, bool inTable)
+{
+    if (selected)
+    {
+        const ImVec4 fill = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_WindowBg));
+        ImGui::PushStyleColor(ImGuiCol_Header, fill);
+        ImGui::PushStyleColor(ImGuiCol_HeaderHovered, fill);
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive, fill);
+    }
+
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    const float height = ImGui::GetTextLineHeight();
+    ImGui::PushID(&file);
+    const bool pressed = ImGui::Selectable("##save", selected,
+        inTable ? ImGuiSelectableFlags_SpanAllColumns : ImGuiSelectableFlags_None,
+        ImVec2(0, height));
+    ImGui::PopID();
+    auto* draw = ImGui::GetWindowDrawList();
+    const ImU32 ink = ImGui::GetColorU32(ImGuiCol_Text);
+    if (selected)
+        draw->AddTriangleFilled(ImVec2(pos.x + 2, pos.y + height * .2f),
+            ImVec2(pos.x + height * .65f, pos.y + height * .5f),
+            ImVec2(pos.x + 2, pos.y + height * .8f), ink);
+    draw->AddText(ImVec2(pos.x + height, pos.y), ink, file.nameShort.c_str());
+
+    if (inTable)
+    {
+        ImGui::TableSetColumnIndex(1);
+        ImGui::TextUnformatted(file.fileSize.c_str());
+        ImGui::TableSetColumnIndex(2);
+        ImGui::TextUnformatted(file.modeText.c_str());
+        ImGui::TableSetColumnIndex(3);
+        ImGui::TextUnformatted(file.modifiedTimeText.c_str());
+    }
+    if (selected) ImGui::PopStyleColor(4);
+    return pressed;
+}
+
 // Paths survive library refreshes; browsing saves never changes the spawn source.
 struct SavedBotPicker
 {
@@ -67,7 +108,7 @@ struct SavedBotPicker
             if (file.fileType != "бот" || file.mode != mode) continue;
             hasBots = true;
             hasCandidate |= file.pathFull == candidatePath;
-            if (ImGui::Selectable(file.nameShort.c_str(), file.pathFull == candidatePath))
+            if (DrawSaveRow(file, file.pathFull == candidatePath, false))
             {
                 candidatePath = file.pathFull;
                 candidateName = file.nameShort;

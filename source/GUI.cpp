@@ -805,17 +805,8 @@ void Main::DrawSaveLoadWindow()
 				ImGui::TableNextRow();
 
 				ImGui::TableSetColumnIndex(0);
-				if (ImGui::Selectable(allFilenames[i].nameShort.c_str(), allFilenames[i].isSelected, ImGuiSelectableFlags_SpanAllColumns))
-				{
+				if (vlsui::DrawSaveRow(allFilenames[i], allFilenames[i].isSelected, true))
 					SelectFile(i);
-				}
-
-				ImGui::TableSetColumnIndex(1);
-				ImGui::TextUnformatted(allFilenames[i].fileSize.c_str());
-				ImGui::TableSetColumnIndex(2);
-				ImGui::TextUnformatted(allFilenames[i].modeText.c_str());
-				ImGui::TableSetColumnIndex(3);
-				ImGui::TextUnformatted(allFilenames[i].modifiedTimeText.c_str());
 			}
 
 			ImGui::EndTable();
